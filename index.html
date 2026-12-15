@@ -55,6 +55,10 @@
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
@@ -65,7 +69,8 @@
     }
     a { color: var(--ac2); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+    .wrap { max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 14px; }
+    main, .hero-in, .card, .prog-item, .pod-card, .brand, .brand > div, .sec-hdr > div { min-width: 0; max-width: 100%; }
 
     /* Hero Header */
     .hero {
@@ -187,12 +192,12 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
       gap: 12px;
     }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: 14px;
     }
     .sec-hdr {
@@ -256,13 +261,16 @@
       background: var(--bg);
       color: var(--tx);
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
     }
     label.fld {
       display: flex; flex-direction: column; gap: 4px;
       font-size: 12px; font-weight: 700; color: var(--mu);
+      min-width: 0;
     }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    .row > label.fld { flex: 1 1 180px; }
+    .row > label.fld { flex: 1 1 180px; min-width: 0; }
 
     /* Status Badges */
     .st {
@@ -286,7 +294,7 @@
       display: flex; flex-direction: column; gap: 6px;
       box-shadow: 0 3px 12px rgba(0,0,0,0.04);
     }
-    .prog-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .prog-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .prog-time {
       font-weight: 800; font-size: 13px; color: var(--ac2);
       background: var(--soft); padding: 3px 9px; border-radius: 8px;
@@ -315,7 +323,7 @@
     .pod-name { font-size: 13.5px; font-weight: 800; margin-top: 4px; word-break: break-word; }
 
     /* Table */
-    .tw { overflow-x: auto; border: 1.5px solid var(--bd); border-radius: 14px; background: var(--sf); }
+    .tw { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1.5px solid var(--bd); border-radius: 14px; background: var(--sf); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 11px; border-bottom: 1px solid var(--bd); text-align: left; vertical-align: middle; }
     th { background: var(--soft); font-size: 12px; font-weight: 800; color: var(--ac); white-space: nowrap; }
@@ -358,8 +366,18 @@
     .eco-links { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 
     @media (max-width: 640px) {
-      .brand h1 { font-size: 17px; }
+      .wrap { padding: 0 10px; }
+      .hero { padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 16px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+      .brand { gap: 10px; }
+      .brand-ico { width: 42px; height: 42px; font-size: 22px; }
+      .brand h1 { font-size: 16.5px; line-height: 1.2; }
+      .brand p { font-size: 12px; }
+      .hbtn { padding: 6px 10px; font-size: 12px; }
+      .tab { padding: 8px 12px; font-size: 12.5px; }
+      .card { padding: 12px; border-radius: 14px; }
+      .grid, .grid-2 { grid-template-columns: 1fr; }
       .pod-slots { grid-template-columns: 1fr; }
+      .md { padding: 14px; border-radius: 16px; }
     }
   </style>
 </head>
@@ -376,6 +394,7 @@
         </div>
       </div>
       <div class="hero-actions">
+        <button type="button" class="hbtn" id="btnQrCode" title="Mostrar e enviar QR Code oficial">📲 QR Code</button>
         <button type="button" class="hbtn" id="btnSyncNow" title="Sincronizar banco de dados">🔄 Atualizar</button>
         <button type="button" class="hbtn" id="btnTheme">🌙 Escuro</button>
         <button type="button" class="hbtn" id="btnAuth">🔐 Acesso Equipe</button>
@@ -407,10 +426,10 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v3</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v5</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
-  <div class="eco-links">
+  <div class="eco-links" id="ecoLinks" style="display:none">
     <b>🔗 Sistemas IBCT:</b>
     <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span>·</span>
     <a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span>·</span>
@@ -425,7 +444,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v3";
+  const APP_VER = "v5";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -730,7 +749,8 @@
   }
 
   function updateAuthUI() {
-    const b = $("#btnAuth"), r = $("#bdRole");
+    const b = $("#btnAuth"), r = $("#bdRole"), eco = $("#ecoLinks");
+    if (eco) eco.style.display = isTeam ? "flex" : "none";
     if (isTeam) {
       b.textContent = "🔓 Equipe Logada (Sair)";
       b.classList.add("eq-on");
@@ -956,6 +976,7 @@
             <div class="mu">Filtre por faixa etária, modalidade escolhida na inscrição ou perfil e dispare chamadas editáveis em 1 clique.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" data-act="openQr">📲 QR Code do App</button>
             <button type="button" data-act="clearCalls">🧹 Limpar marcações (${calledCount})</button>
             <button type="button" data-act="cfgCreds">🔑 Usuário/Senha Equipe</button>
             <button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button>
@@ -1063,6 +1084,55 @@
   }
   function closeModal() {
     $("#modalOv").classList.remove("show");
+  }
+
+  function showQrModal() {
+    const appUrl = "https://esporte-retiro.ibct.org.br";
+    openModal(`
+      <div class="md-hdr"><h3>📲 QR Code Oficial — Esportes 2027</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <div style="text-align:center">
+        <p class="mu" style="margin:0 0 12px">Mostre na tela para escanear na hora ou envie direto para o WhatsApp sem precisar procurar arquivos no celular.</p>
+        <img src="./qrcode-esportes.png" alt="QR Code Esportes Retiro CRÊ SER 2027" style="width:100%;max-width:290px;border-radius:16px;border:1.5px solid var(--bd);box-shadow:var(--sh);display:block;margin:0 auto 12px">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ac);margin-bottom:14px;word-break:break-all">${appUrl}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+          <button type="button" class="pri" id="btnShareQr">📤 Enviar QR Code / WhatsApp</button>
+          <a class="bt" href="./qrcode-esportes.png" download="qrcode-esportes-retiro-2027.png">⬇️ Baixar PNG</a>
+          <button type="button" id="btnCopyQrLink">🔗 Copiar Link</button>
+          <button type="button" data-act="goHome">🏠 Fechar</button>
+        </div>
+      </div>
+    `);
+    $("#btnCopyQrLink").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(appUrl);
+        toast("Link copiado!");
+      } catch (_) { toast("Não foi possível copiar."); }
+    };
+    $("#btnShareQr").onclick = async () => {
+      const shareText = "🏆 Confira a programação ao vivo, modalidades, gincanas bíblicas e o pódio do Retiro CRÊ SER 2027 (IBCT): " + appUrl;
+      try {
+        const resp = await fetch("./qrcode-esportes.png");
+        const blob = await resp.blob();
+        const file = new File([blob], "qrcode-esportes-retiro-2027.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Esportes & Gincanas — Retiro CRÊ SER 2027",
+            text: shareText,
+            files: [file]
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+      const a = document.createElement("a");
+      a.href = "./qrcode-esportes.png";
+      a.download = "qrcode-esportes-retiro-2027.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("QR Code baixado! Anexe no WhatsApp ou envie o link.");
+    };
   }
 
   function showLoginModal() {
@@ -1287,6 +1357,7 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
       return;
     }
+    if (e.target.id === "btnQrCode") { showQrModal(); return; }
     if (e.target.id === "btnSyncNow") { syncAll(); return; }
     if (e.target.id === "btnAuth" || e.target.id === "btnUnlockMega") {
       if (isTeam && e.target.id === "btnAuth") {
@@ -1330,7 +1401,8 @@
     if (!actBtn) return;
     const act = actBtn.dataset.act, id = actBtn.dataset.id;
 
-    if (act === "goHome") { closeModal(); curTab = "prog"; progDay = "ALL"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (act === "openQr") { showQrModal(); return; }
+    else if (act === "goHome") { closeModal(); curTab = "prog"; progDay = "ALL"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     else if (act === "exitTeam") { closeModal(); isTeam = false; sessionStorage.removeItem(AUTH_KEY); curTab = "prog"; render(); toast("Edição encerrada. Retornando à tela principal."); return; }
     else if (act === "newProg") showProgModal();
     else if (act === "editProg") showProgModal(state.prog.find(x => x.id === id));

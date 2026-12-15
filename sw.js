@@ -1,10 +1,11 @@
-const CACHE_NAME = "esportes-retiro-v3-2026-12-15";
+const CACHE_NAME = "esportes-retiro-v5-2026-12-15";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
-  "./icon-192.png"
+  "./icon-192.png",
+  "./qrcode-esportes.png"
 ];
 const BIBLIOTECAS_EXTERNAS = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"

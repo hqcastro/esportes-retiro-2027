@@ -57,9 +57,8 @@
     * { box-sizing: border-box; }
     html, body {
       width: 100%;
-      max-width: 100vw;
+      max-width: 100%;
       overflow-x: hidden;
-      overflow-x: clip;
     }
     body {
       margin: 0;
@@ -374,15 +373,21 @@
     .eco-links { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 
     @media (max-width: 640px) {
-      .wrap { padding: 0 10px; }
-      .hero { padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 16px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+      .wrap { padding: 0 10px; width: 100%; max-width: 100%; }
+      .hero { width: 100%; max-width: 100%; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 14px; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+      .hero-in { width: 100%; max-width: 100%; }
+      .hero-top { flex-direction: column; align-items: stretch; gap: 10px; }
       .brand { gap: 10px; width: 100%; }
-      .brand-ico { width: 42px; height: 42px; font-size: 22px; }
-      .brand h1 { font-size: 16.5px; line-height: 1.2; }
-      .brand p { font-size: 12px; }
-      .hero-actions { width: 100%; }
-      .hbtn { padding: 6px 10px; font-size: 12px; }
+      .brand-ico { width: 40px; height: 40px; font-size: 20px; }
+      .brand h1 { font-size: 16px; line-height: 1.2; }
+      .brand p { font-size: 11.5px; }
+      .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+      .hbtn { width: 100%; min-width: 0; padding: 7px 8px; font-size: 12px; justify-content: center; }
+      .hero-badges { width: 100%; gap: 6px; margin-top: 10px; }
+      .hbadge { max-width: 100%; font-size: 11px; padding: 4px 8px; white-space: normal; word-break: break-word; }
+      .tabs { width: 100%; max-width: 100%; }
       .tab { padding: 8px 12px; font-size: 12.5px; }
+      .card, .prog-item, .pod-card, .app-footer { width: 100%; max-width: 100%; min-width: 0; }
       .card { padding: 12px; border-radius: 14px; }
       .sec-hdr { flex-direction: column; align-items: stretch; }
       .row > label.fld { flex: 1 1 100%; }
@@ -438,7 +443,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v6</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v7</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -456,7 +461,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v6";
+  const APP_VER = "v7";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";

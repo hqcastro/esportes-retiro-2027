@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Esportes, Competições &amp; Gincanas — Retiro CRÊ SER 2027 | IBCT</title>
+  <meta name="theme-color" content="#d4511a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #fcf8f5;
+      --sf: #ffffff;
+      --soft: #f7efe9;
+      --tx: #2e1f18;
+      --mu: #7a6256;
+      --bd: #e6d8ce;
+      --ac: #8c4a32;
+      --ac2: #d4511a;
+      --gold: #f59e0b;
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.11);
+      --wn: #b45309;
+      --wn-bg: rgba(180, 83, 9, 0.11);
+      --er: #b91c1c;
+      --bl: #0369a1;
+      --bl-bg: rgba(3, 105, 161, 0.10);
+      --grad: linear-gradient(135deg, #8c4a32 0%, #d4511a 55%, #f97316 100%);
+      --sh: 0 6px 22px rgba(140, 74, 50, 0.10);
+      color-scheme: light;
+    }
+    html[data-theme="dark"] {
+      --bg: #181210;
+      --sf: #231b18;
+      --soft: #2e231f;
+      --tx: #f7efe9;
+      --mu: #c7b4aa;
+      --bd: #4a3a33;
+      --ac: #e0916d;
+      --ac2: #ff7a45;
+      --gold: #fbbf24;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --wn: #fbbf24;
+      --wn-bg: rgba(251, 191, 36, 0.14);
+      --er: #f87171;
+      --bl: #38bdf8;
+      --bl-bg: rgba(56, 189, 248, 0.14);
+      --grad: linear-gradient(135deg, #5c2d1d 0%, #b84214 55%, #e85d22 100%);
+      --sh: 0 8px 26px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--tx);
+      line-height: 1.45;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    a { color: var(--ac2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+
+    /* Hero Header */
+    .hero {
+      background: var(--grad);
+      color: #fff;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 14px 18px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: var(--sh);
+    }
+    .hero-in { max-width: 1180px; margin: 0 auto; }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-ico {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 12.5px; opacity: 0.92; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hbtn {
+      border: 1px solid rgba(255,255,255,0.34);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: transform .12s ease, background .15s ease;
+    }
+    .hbtn:hover { background: rgba(255,255,255,0.26); transform: translateY(-1px); }
+    .hbtn.eq-on { background: #15803d; border-color: #86efac; }
+    .hero-badges {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+      align-items: center;
+    }
+    .hbadge {
+      font-size: 11.5px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .hbadge.live { background: #16a34a; border-color: #bbf7d0; }
+    .hbadge.off { background: #b45309; border-color: #fde68a; }
+
+    /* PWA Install Banner */
+    .pwa-bar {
+      display: none;
+      margin: 12px auto 0;
+      max-width: 1180px;
+      background: var(--sf);
+      border: 1.5px solid var(--ac2);
+      border-radius: 14px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--sh);
+    }
+    .pwa-bar.show { display: flex; flex-wrap: wrap; }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0 8px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: 1.5px solid var(--bd);
+      background: var(--sf);
+      color: var(--tx);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: all .15s ease;
+    }
+    .tab:hover { border-color: var(--ac2); }
+    .tab.on {
+      background: var(--grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(212, 81, 26, 0.28);
+    }
+    .tab .cnt {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.10);
+    }
+    .tab.on .cnt { background: rgba(255,255,255,0.22); }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--sf);
+      border: 1.5px solid var(--bd);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--sh);
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .sec-hdr {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sec-hdr h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--ac); }
+    .mu { color: var(--mu); font-size: 12.5px; }
+
+    /* Pills & Filters */
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .pill {
+      border: 1.5px solid var(--bd);
+      background: var(--soft);
+      color: var(--tx);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.on { background: var(--ac2); color: #fff; border-color: var(--ac2); }
+
+    /* Buttons & Inputs */
+    button, .bt {
+      font-family: inherit;
+      border: 1.5px solid var(--bd);
+      background: var(--sf);
+      color: var(--tx);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
+    }
+    button.pri, .bt.pri {
+      background: var(--ac2);
+      color: #fff;
+      border-color: var(--ac2);
+    }
+    button.ok, .bt.ok {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+    button.dng {
+      background: rgba(185, 28, 28, 0.10);
+      color: var(--er);
+      border-color: rgba(185, 28, 28, 0.35);
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--bd);
+      background: var(--bg);
+      color: var(--tx);
+      width: 100%;
+    }
+    label.fld {
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 12px; font-weight: 700; color: var(--mu);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .row > label.fld { flex: 1 1 180px; }
+
+    /* Status Badges */
+    .st {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800;
+    }
+    .st-soon { background: var(--soft); color: var(--mu); border: 1px solid var(--bd); }
+    .st-call { background: var(--wn-bg); color: var(--wn); border: 1px solid var(--wn); animation: pulse 1.6s infinite; }
+    .st-live { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .st-done { background: var(--bl-bg); color: var(--bl); border: 1px solid var(--bl); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .68; } }
+
+    /* Schedule Item */
+    .prog-item {
+      background: var(--sf);
+      border: 1.5px solid var(--bd);
+      border-left: 5px solid var(--ac2);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    }
+    .prog-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .prog-time {
+      font-weight: 800; font-size: 13px; color: var(--ac2);
+      background: var(--soft); padding: 3px 9px; border-radius: 8px;
+    }
+    .prog-title { font-size: 16px; font-weight: 800; margin: 2px 0 0; }
+    .prog-meta { font-size: 12.5px; color: var(--mu); display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Podium */
+    .pod-card {
+      background: var(--sf);
+      border: 1.5px solid var(--bd);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: var(--sh);
+    }
+    .pod-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .pod-slot {
+      border-radius: 12px; padding: 10px 8px; text-align: center;
+      background: var(--soft); border: 1.5px solid var(--bd);
+    }
+    .pod-slot.p1 { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+    .pod-slot.p2 { border-color: #94a3b8; background: rgba(148, 163, 184, 0.12); }
+    .pod-slot.p3 { border-color: #b45309; background: rgba(180, 83, 9, 0.10); }
+    .pod-med { font-size: 22px; display: block; }
+    .pod-pos { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--mu); }
+    .pod-name { font-size: 13.5px; font-weight: 800; margin-top: 4px; word-break: break-word; }
+
+    /* Table */
+    .tw { overflow-x: auto; border: 1.5px solid var(--bd); border-radius: 14px; background: var(--sf); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--bd); text-align: left; vertical-align: middle; }
+    th { background: var(--soft); font-size: 12px; font-weight: 800; color: var(--ac); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modal */
+    .ov {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.58);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 999; overflow-y: auto;
+    }
+    .ov.show { display: flex; }
+    .md {
+      background: var(--sf); color: var(--tx);
+      border: 1.5px solid var(--bd);
+      border-radius: 20px; width: 100%; max-width: 560px;
+      padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .md-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .md-hdr h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ac); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1c1614; color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+      z-index: 1200;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Footer */
+    .app-footer {
+      max-width: 1180px; margin: 22px auto 0; padding: 14px;
+      border-top: 1px dashed var(--bd); font-size: 12px; color: var(--mu);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .eco-links { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+
+    @media (max-width: 640px) {
+      .brand h1 { font-size: 17px; }
+      .pod-slots { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-ico">🏆</div>
+        <div>
+          <h1>Esportes, Competições &amp; Gincanas</h1>
+          <p>Retiro Espiritual 2027 · <strong>CRÊ SER</strong> (Ano do Crescimento) · IBCT</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="hbtn" id="btnSyncNow" title="Sincronizar banco de dados">🔄 Atualizar</button>
+        <button type="button" class="hbtn" id="btnTheme">🌙 Escuro</button>
+        <button type="button" class="hbtn" id="btnAuth">🔐 Acesso Equipe</button>
+      </div>
+    </div>
+    <div class="hero-badges">
+      <span class="hbadge" id="bdSync">⏳ Conectando…</span>
+      <span class="hbadge" id="bdRole">👀 Modo Público (Consulta)</span>
+      <span class="hbadge" id="bdInsc">👥 Carregando inscritos…</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="pwa-bar" id="pwaBar">
+    <div>
+      <strong>📲 Instale o App de Esportes no celular</strong>
+      <div class="mu">Acesso rápido à programação, pódio e chamadas mesmo com sinal fraco no sítio.</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="pri" id="btnPwaInst">Instalar App</button>
+      <button type="button" id="btnPwaClose">Agora não</button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="navTabs"></nav>
+  <main id="appMain"></main>
+</div>
+
+<footer class="app-footer">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v2</b> (15/12/2026) · <code>espcomgin.retiro.ibct.org.br</code></div>
+    <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
+  </div>
+  <div class="eco-links">
+    <b>🔗 Sistemas IBCT:</b>
+    <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span>·</span>
+    <a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span>·</span>
+    <a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span>·</span>
+    <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span>·</span>
+    <a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a>
+  </div>
+</footer>
+
+<div class="ov" id="modalOv"><div class="md" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+(() => {
+  const APP_VER = "v2";
+  const CACHE_KEY = "esp_retiro_state_v1";
+  const QUEUE_KEY = "esp_retiro_queue_v1";
+  const AUTH_KEY = "esp_retiro_auth_v1";
+  const THEME_KEY = "esp_retiro_theme_v1";
+  const EPOCH_KEY = "r27_eco_cache_epoch";
+
+  const SB_URL = "https://potijcpswtjttvwrlvto.supabase.co";
+  const SB_KEY = "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E";
+  const STATE_DOC_ID = "esp-state";
+
+  const DAYS = [
+    { k: "SAB", lbl: "Sábado · 06/02" },
+    { k: "DOM", lbl: "Domingo · 07/02" },
+    { k: "SEG", lbl: "Segunda · 08/02" },
+    { k: "TER", lbl: "Terça · 09/02" }
+  ];
+  const SHIFTS = ["Manhã", "Tarde", "Pré-Culto", "Noite"];
+  const STATUS_MAP = {
+    soon: { lbl: "Em breve", cls: "st-soon", ico: "🕒" },
+    call: { lbl: "Chamando agora!", cls: "st-call", ico: "📣" },
+    live: { lbl: "Em andamento", cls: "st-live", ico: "⚡" },
+    done: { lbl: "Encerrado", cls: "st-done", ico: "✅" }
+  };
+  const AGE_GROUPS = [
+    { k: "all", lbl: "🌟 Todos com WhatsApp", min: 0, max: 199 },
+    { k: "criancas", lbl: "🧒 Crianças (0–11 · CROSS)", min: 0, max: 11 },
+    { k: "adolescentes", lbl: "🎧 Adolescentes (12–17 · LIGA)", min: 12, max: 17 },
+    { k: "jovens", lbl: "🔥 Jovens (18–29)", min: 18, max: 29 },
+    { k: "adultos", lbl: "💪 Adultos (30–59)", min: 30, max: 59 },
+    { k: "idosos", lbl: "🤍 Idosos (60+)", min: 60, max: 199 }
+  ];
+  const REG_MODALIDADES = [
+    "Futebol Masculino", "Futebol Feminino", "Vôlei Masculino", "Vôlei Feminino",
+    "Golzinho Infantil", "Queimada", "Atletismo", "Totó", "Dominó", "Ping-pong", "Gincanas Bíblicas"
+  ];
+
+  const DEFAULT_STATE = () => ({
+    creds: { user: "esportes", pass: "cre2027" },
+    updatedAt: 0,
+    prog: [
+      { id: "p1", dia: "SAB", turno: "Manhã", hora: "09:00", titulo: "Gincanas Bíblicas — Abertura & Pós-Culto", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "Dinâmicas rápidas com brindes, chocolates e vouchers da Cantina." },
+      { id: "p2", dia: "SAB", turno: "Tarde", hora: "14:00 – 16:00", titulo: "Golzinho Infantil (CROSS)", local: "Gramado / Campo Infantil", cat: "Esporte", status: "soon", obs: "Crianças 0 a 11 anos · Medalhas 1º, 2º e 3º." },
+      { id: "p3", dia: "SAB", turno: "Tarde", hora: "16:00", titulo: "Futebol de Casais", local: "Campo Principal", cat: "Esporte", status: "soon", obs: "Integração descontraída para casais." },
+      { id: "p4", dia: "SAB", turno: "Pré-Culto", hora: "19:15", titulo: "Esgrima Bíblica & Complete o Versículo", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "15 min antes do culto · Brindes e vouchers da Cantina." },
+      { id: "p5", dia: "SAB", turno: "Noite", hora: "21:30", titulo: "Torneio de Dominó (Pós-Culto)", local: "Área de Convivência / Refeitório", cat: "Torneio", status: "soon", obs: "Duplas e individual · Acompanhe a chamada no Megafone." },
+      { id: "p6", dia: "DOM", turno: "Tarde", hora: "14:30 – 15:00", titulo: "Atletismo (Provas Rápidas)", local: "Pista / Gramado", cat: "Esporte", status: "soon", obs: "Corridas por faixa etária · Medalhas 1º, 2º e 3º." },
+      { id: "p7", dia: "DOM", turno: "Tarde", hora: "15:00 – 16:00", titulo: "Queimada Geral / Juvenil", local: "Quadra Poliesportiva", cat: "Esporte", status: "soon", obs: "Equipes mistas e por idade." },
+      { id: "p8", dia: "DOM", turno: "Tarde", hora: "16:10", titulo: "Futebol Masculino (Casados × Solteiros)", local: "Campo Principal", cat: "Esporte", status: "soon", obs: "Medalhas para os atletas + Troféu simbólico para foto (retorna à IBCT)." },
+      { id: "p9", dia: "DOM", turno: "Tarde", hora: "16:10", titulo: "Vôlei Feminino (Casadas × Solteiras)", local: "Quadra de Vôlei", cat: "Esporte", status: "soon", obs: "Medalhas para as vencedoras." },
+      { id: "p10", dia: "DOM", turno: "Pré-Culto", hora: "19:15", titulo: "Cite o Versículo Lido — Gincana Relâmpago", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "Chocolates e vouchers da Cantina na hora." },
+      { id: "p11", dia: "SEG", turno: "Tarde", hora: "13:45", titulo: "Torneio de Ping-pong", local: "Salão de Jogos", cat: "Torneio", status: "soon", obs: "Eliminatória simples · Medalhas 1º, 2º e 3º." },
+      { id: "p12", dia: "SEG", turno: "Tarde", hora: "15:00", titulo: "Torneio de Totó (Pebolim)", local: "Salão de Jogos", cat: "Torneio", status: "soon", obs: "Duplas sorteadas ou formadas na hora." },
+      { id: "p13", dia: "SEG", turno: "Tarde", hora: "16:00", titulo: "Vôlei Masculino & Futebol Feminino (Casadas × Solteiras)", local: "Quadra / Campo", cat: "Esporte", status: "soon", obs: "Finais e entrega de medalhas." },
+      { id: "p14", dia: "TER", turno: "Manhã", hora: "10:30", titulo: "Podium Oficial & Entrega de Medalhas", local: "Auditório Principal", cat: "Podium", status: "soon", obs: "Fotos oficiais com os troféus simbólicos da igreja + entrega de medalhas." }
+    ],
+    mods: [
+      { id: "m1", nome: "Futebol Masculino", formato: "Casados × Solteiros", tipo: "Esporte Coletivo", local: "Campo Principal", regKey: "Futebol Masculino", equipes: ["Time Casados", "Time Solteiros"], obs: "Troféu simbólico (foto) + medalhas individuais." },
+      { id: "m2", nome: "Futebol Feminino", formato: "Casadas × Solteiras", tipo: "Esporte Coletivo", local: "Campo Principal", regKey: "Futebol Feminino", equipes: ["Time Casadas", "Time Solteiras"], obs: "Medalhas para 1º e 2º lugares." },
+      { id: "m3", nome: "Vôlei Masculino", formato: "Equipes / Misto ou Casados × Solteiros", tipo: "Esporte Coletivo", local: "Quadra de Vôlei", regKey: "Vôlei Masculino", equipes: [], obs: "Sets de 15 pontos (melhor de 3)." },
+      { id: "m4", nome: "Vôlei Feminino", formato: "Casadas × Solteiras", tipo: "Esporte Coletivo", local: "Quadra de Vôlei", regKey: "Vôlei Feminino", equipes: ["Casadas", "Solteiras"], obs: "Medalhas para as vencedoras." },
+      { id: "m5", nome: "Golzinho Infantil", formato: "Crianças 0–11 anos (CROSS)", tipo: "Esporte Infantil", local: "Gramado Infantil", regKey: "Golzinho Infantil", equipes: [], obs: "Acompanhamento dos líderes CROSS e Esportes." },
+      { id: "m6", nome: "Queimada", formato: "Juvenil / Geral", tipo: "Esporte Coletivo", local: "Quadra Poliesportiva", regKey: "Queimada", equipes: [], obs: "Partidas dinâmicas na tarde de domingo." },
+      { id: "m7", nome: "Atletismo", formato: "Provas por Faixa Etária", tipo: "Esporte Individual", local: "Pista / Gramado", regKey: "Atletismo", equipes: [], obs: "Corridas curtas e revezamento." },
+      { id: "m8", nome: "Totó (Pebolim)", formato: "Torneio em Duplas", tipo: "Torneio de Salão", local: "Salão de Jogos", regKey: "Totó", equipes: [], obs: "Chaveamento rápido na segunda 15h." },
+      { id: "m9", nome: "Dominó", formato: "Torneio em Duplas / Individual", tipo: "Torneio de Salão", local: "Refeitório / Convivência", regKey: "Dominó", equipes: [], obs: "Sábado após o culto da noite." },
+      { id: "m10", nome: "Ping-pong", formato: "Torneio Individual", tipo: "Torneio de Salão", local: "Salão de Jogos", regKey: "Ping-pong", equipes: [], obs: "Segunda-feira às 13h45." }
+    ],
+    gincanas: [
+      { id: "g1", nome: "Esgrima Bíblica", turno: "Sábado · Pré-Culto (19h15)", animadores: "Equipe Esportes & Gincanas", premio: "Chocolates + Voucher Cantina", desc: "Quem abrir mais rápido a referência bíblica anunciada no telão.", ganhadores: "" },
+      { id: "g2", nome: "Complete o Versículo", turno: "Domingo · Pré-Culto (19h15)", animadores: "Vítor Henrique, Alisson, Wellington e Ana", premio: "Brindes & Chocolates", desc: "Leitura do início do versículo — ganha quem completar primeiro no microfone.", ganhadores: "" },
+      { id: "g3", nome: "Cite o Versículo Lido", turno: "Segunda · Pré-Culto (19h15)", animadores: "Equipe Esportes & Gincanas", premio: "Vouchers da Cantina + Brindes", desc: "Desafio rápido sobre o versículo tema (Efésios 4.15) e passagens dos cultos.", ganhadores: "" }
+    ],
+    podium: [
+      { id: "pd1", mod: "Futebol Masculino (Casados × Solteiros)", p1: "", p2: "", p3: "", temTrofeu: true, trofeuStatus: "Com a Igreja (para foto)", medEntregue: false },
+      { id: "pd2", mod: "Futebol Feminino (Casadas × Solteiras)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd3", mod: "Vôlei Masculino", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd4", mod: "Vôlei Feminino (Casadas × Solteiras)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd5", mod: "Golzinho Infantil (CROSS)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd6", mod: "Totó (Pebolim)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd7", mod: "Dominó", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd8", mod: "Ping-pong", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false }
+    ],
+    msgTemplates: {
+      "Futebol Masculino": "📣 *MEGAFONE CRÊ SER 2027!* Olá, {nome}! Em instantes começa o *Futebol Masculino (Casados × Solteiros)* no *Campo Principal*! Vista o tênis e chegue junto! ⚽🔥",
+      "Futebol Feminino": "📣 *MEGAFONE CRÊ SER 2027!* Oi, {nome}! Chamada geral para o *Futebol Feminino (Casadas × Solteiras)* no *Campo Principal*! Bora entrar em campo! ⚽💪",
+      "Vôlei Masculino": "📣 *MEGAFONE CRÊ SER 2027!* Fala, {nome}! Vai começar o *Vôlei Masculino* na *Quadra de Vôlei*! Vem formar sua equipe! 🏐⚡",
+      "Vôlei Feminino": "📣 *MEGAFONE CRÊ SER 2027!* Oi, {nome}! Chamada para o *Vôlei Feminino (Casadas × Solteiras)* na *Quadra de Vôlei*! Te esperamos lá! 🏐🔥",
+      "Golzinho Infantil": "📣 *MEGAFONE CROSS & ESPORTES!* Olá! Chamada para o *Golzinho Infantil (0–11 anos)* no *Gramado Infantil*! Traga a criança com tênis e garrafinha de água. 🧒⚽",
+      "Queimada": "📣 *MEGAFONE CRÊ SER 2027!* Ei, {nome}! A *Queimada* vai começar na *Quadra Poliesportiva*! Corre pra lá! 🔥",
+      "Atletismo": "📣 *MEGAFONE CRÊ SER 2027!* Olá, {nome}! Vai começar o *Atletismo* na *Pista / Gramado*! Venha participar ou torcer! 🏃‍♂️🏅",
+      "Totó": "📣 *TORNEIO DE TOTÓ!* Fala, {nome}! O torneio de *Totó (Pebolim)* está começando no *Salão de Jogos*! Garanta sua dupla! 🎯",
+      "Dominó": "📣 *TORNEIO DE DOMINÓ!* Olá, {nome}! Começa logo após o culto o *Torneio de Dominó* na *Área de Convivência / Refeitório*! 🀱",
+      "Ping-pong": "📣 *TORNEIO DE PING-PONG!* Fala, {nome}! O torneio de *Ping-pong* começa às 13h45 no *Salão de Jogos*! 🏓",
+      "Gincanas Bíblicas": "📣 *GINCANA BÍBLICA PRÉ-CULTO!* Olá, {nome}! Em 10 min no *Auditório Principal* tem *Esgrima Bíblica e Desafios* valendo chocolates e vouchers da Cantina! 📖🍫",
+      "Geral": "📣 *AVISO ESPORTES CRÊ SER 2027!* Olá, {nome}! Confira a programação de {modalidade} ({horario}) em {local}. Vem participar! 🏆"
+    },
+    calledMap: {}
+  });
+
+  let state = loadLocalState();
+  let isTeam = sessionStorage.getItem(AUTH_KEY) === "1";
+  let curTab = "prog";
+  let progDay = "ALL";
+  let modFilter = "ALL";
+  let meg = { age: "all", esp: "ALL", sexo: "", ec: "", tpl: "Geral", horario: "Agora", local: "Quadra / Campo", text: "" };
+  let participants = [];
+  let sbClient = null;
+  let deferredPrompt = null;
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const fone = t => {
+    const d = String(t || "").replace(/\D/g, "");
+    if (!d) return "";
+    return d.startsWith("55") && d.length >= 12 ? d : (d.length === 10 || d.length === 11 ? "55" + d : "");
+  };
+  const fmtFone = t => {
+    const d = String(t || "").replace(/\D/g, "").replace(/^55/, "");
+    if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+    return t || "";
+  };
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const def = DEFAULT_STATE();
+        return {
+          ...def, ...parsed,
+          creds: { ...def.creds, ...(parsed.creds || {}) },
+          msgTemplates: { ...def.msgTemplates, ...(parsed.msgTemplates || {}) },
+          calledMap: parsed.calledMap || {}
+        };
+      }
+    } catch (_) {}
+    return DEFAULT_STATE();
+  }
+
+  function saveLocalState() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function getSb() {
+    if (sbClient) return sbClient;
+    if (window.supabase && window.supabase.createClient) {
+      sbClient = window.supabase.createClient(SB_URL, SB_KEY);
+    }
+    return sbClient;
+  }
+
+  function setSyncBadge(mode, txt) {
+    const b = $("#bdSync");
+    b.className = "hbadge " + (mode === "ok" ? "live" : mode === "off" ? "off" : "");
+    b.textContent = txt;
+  }
+
+  async function saveStateCloud() {
+    state.updatedAt = Date.now();
+    saveLocalState();
+    const sb = getSb();
+    if (!sb) return setSyncBadge("off", "📴 Salvo offline");
+    try {
+      const { error } = await sb.from("config").upsert(
+        { id: STATE_DOC_ID, dados: state, updated_at: new Date().toISOString() },
+        { onConflict: "id" }
+      );
+      if (error) throw error;
+      localStorage.removeItem(QUEUE_KEY);
+      setSyncBadge("ok", "✅ Banco de dados sincronizado");
+    } catch (e) {
+      localStorage.setItem(QUEUE_KEY, "1");
+      setSyncBadge("off", "📴 Fila offline pendente");
+    }
+  }
+
+  async function syncAll() {
+    setSyncBadge("", "⏳ Sincronizando…");
+    const sb = getSb();
+    if (!sb) {
+      setSyncBadge("off", "📴 Modo Offline");
+      return;
+    }
+    try {
+      if (localStorage.getItem(QUEUE_KEY) === "1") {
+        await sb.from("config").upsert(
+          { id: STATE_DOC_ID, dados: state, updated_at: new Date().toISOString() },
+          { onConflict: "id" }
+        );
+        localStorage.removeItem(QUEUE_KEY);
+      }
+
+      const [cfgRes, famRes] = await Promise.all([
+        sb.from("config").select("id,dados").in("id", [STATE_DOC_ID, "eco_cache_epoch"]),
+        sb.from("familias").select("id,dados")
+      ]);
+
+      if (cfgRes.data) {
+        const ep = cfgRes.data.find(r => r.id === "eco_cache_epoch");
+        if (ep && ep.dados && ep.dados.ts) {
+          const seen = localStorage.getItem(EPOCH_KEY);
+          if (seen && seen !== String(ep.dados.ts)) {
+            localStorage.setItem(EPOCH_KEY, String(ep.dados.ts));
+            if ("caches" in window) {
+              const ks = await caches.keys();
+              await Promise.all(ks.map(k => caches.delete(k)));
+            }
+            location.reload();
+            return;
+          }
+          localStorage.setItem(EPOCH_KEY, String(ep.dados.ts));
+        }
+        const stRow = cfgRes.data.find(r => r.id === STATE_DOC_ID);
+        if (stRow && stRow.dados) {
+          const def = DEFAULT_STATE();
+          state = {
+            ...def, ...stRow.dados,
+            creds: { ...def.creds, ...(stRow.dados.creds || {}) },
+            msgTemplates: { ...def.msgTemplates, ...(stRow.dados.msgTemplates || {}) },
+            calledMap: stRow.dados.calledMap || {}
+          };
+          saveLocalState();
+        }
+      }
+
+      if (Array.isArray(famRes.data)) {
+        const list = [];
+        famRes.data.forEach(row => {
+          const f = row.dados || {};
+          const raw = Array.isArray(f.membros) ? f.membros : [];
+          raw.forEach((m, idx) => {
+            if (!m || !m.nome || m.excluido || m.naoParticipa) return;
+            if (f.respVai === "N" && String(m.nome).trim().toUpperCase() === String(f.resp || "").trim().toUpperCase()) return;
+            const idade = m.idade != null && m.idade !== "" ? Number(m.idade) : null;
+            const isKid = idade !== null && idade <= 11;
+            const isTeen = idade !== null && idade >= 12 && idade <= 17;
+            let rawTel = "";
+            let telOrig = "Responsável";
+            if (isKid) {
+              rawTel = m.rtel || m.kidRespTel || f.tel || "";
+              telOrig = m.rtel || m.kidRespTel ? "Resp. Criança" : "Resp. Inscrição";
+            } else if (m.whatsapp && fone(m.whatsapp)) {
+              rawTel = m.whatsapp;
+              telOrig = "WhatsApp Próprio";
+            } else if (isTeen && m.respLegalTel && fone(m.respLegalTel)) {
+              rawTel = m.respLegalTel;
+              telOrig = "Resp. Legal";
+            } else {
+              rawTel = f.tel || "";
+              telOrig = "Resp. Inscrição";
+            }
+            const wa = fone(rawTel);
+            let ageGrp = "adultos";
+            if (idade !== null) {
+              if (idade <= 11) ageGrp = "criancas";
+              else if (idade <= 17) ageGrp = "adolescentes";
+              else if (idade <= 29) ageGrp = "jovens";
+              else if (idade <= 59) ageGrp = "adultos";
+              else ageGrp = "idosos";
+            }
+            list.push({
+              pid: `${row.id}_${idx}`,
+              famId: row.id,
+              resp: f.resp || "",
+              nome: String(m.nome).trim(),
+              idade,
+              ageGrp,
+              sexo: m.sexo || "",
+              estCivil: m.estCivil || "",
+              esportes: Array.isArray(m.esportes) ? m.esportes : [],
+              telRaw: fmtFone(rawTel),
+              wa,
+              telOrig
+            });
+          });
+        });
+        participants = list.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+        $("#bdInsc").textContent = `👥 ${participants.length} inscrito(s) · ${participants.filter(p => p.wa).length} c/ WhatsApp`;
+      }
+      setSyncBadge("ok", "✅ Banco de dados sincronizado");
+    } catch (e) {
+      console.warn(e);
+      setSyncBadge("off", "📴 Sem conexão (cache local)");
+    }
+    render();
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem(THEME_KEY, t);
+    $("#btnTheme").textContent = t === "dark" ? "☀️ Claro" : "🌙 Escuro";
+  }
+
+  function updateAuthUI() {
+    const b = $("#btnAuth"), r = $("#bdRole");
+    if (isTeam) {
+      b.textContent = "🔓 Equipe Logada (Sair)";
+      b.classList.add("eq-on");
+      r.textContent = "🛠️ Modo Equipe (Edição Liberada)";
+      r.className = "hbadge live";
+    } else {
+      b.textContent = "🔐 Acesso Equipe";
+      b.classList.remove("eq-on");
+      r.textContent = "👀 Modo Público (Consulta)";
+      r.className = "hbadge";
+    }
+  }
+
+  function renderTabs() {
+    const tabs = [
+      { k: "prog", ico: "📅", lbl: "Programação", cnt: state.prog.length },
+      { k: "mods", ico: "⚽", lbl: "Modalidades & Torneios", cnt: state.mods.length },
+      { k: "ginc", ico: "📖", lbl: "Gincanas Bíblicas", cnt: state.gincanas.length },
+      { k: "pod", ico: "🏆", lbl: "Podium", cnt: state.podium.length },
+      { k: "mega", ico: "📣", lbl: isTeam ? "Megafone Digital" : "🔒 Megafone Equipe", cnt: participants.filter(p => p.wa).length }
+    ];
+    $("#navTabs").innerHTML = tabs.map(t =>
+      `<button type="button" class="tab ${curTab === t.k ? "on" : ""}" data-tab="${t.k}">${t.ico} ${t.lbl} <span class="cnt">${t.cnt}</span></button>`
+    ).join("");
+  }
+
+  function renderProg() {
+    const list = state.prog
+      .filter(p => progDay === "ALL" || p.dia === progDay)
+      .sort((a, b) => DAYS.findIndex(d => d.k === a.dia) - DAYS.findIndex(d => d.k === b.dia) || SHIFTS.indexOf(a.turno) - SHIFTS.indexOf(b.turno) || a.hora.localeCompare(b.hora));
+
+    return `
+      <div class="card">
+        <div class="sec-hdr">
+          <div>
+            <h2>📅 Programação Geral de Esportes &amp; Gincanas</h2>
+            <div class="mu">Grade dinâmica do Retiro CRÊ SER 2027 · Acompanhe os horários e chamadas ao vivo.</div>
+          </div>
+          ${isTeam ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-act="newProg">＋ Nova Atividade</button><button type="button" data-act="exitTeam">✕ Fechar Edição</button></div>` : ""}
+        </div>
+        <div class="pills">
+          <button type="button" class="pill ${progDay === "ALL" ? "on" : ""}" data-day="ALL">Todos os dias (${state.prog.length})</button>
+          ${DAYS.map(d => `<button type="button" class="pill ${progDay === d.k ? "on" : ""}" data-day="${d.k}">${d.lbl} (${state.prog.filter(p => p.dia === d.k).length})</button>`).join("")}
+        </div>
+        <div class="grid">
+          ${list.map(p => {
+            const st = STATUS_MAP[p.status] || STATUS_MAP.soon;
+            const dLbl = DAYS.find(d => d.k === p.dia)?.lbl || p.dia;
+            return `<div class="prog-item">
+              <div class="prog-top">
+                <span class="prog-time">${esc(dLbl)} · ${esc(p.turno)} · ${esc(p.hora)}</span>
+                <span class="st ${st.cls}">${st.ico} ${st.lbl}</span>
+              </div>
+              <div class="prog-title">${esc(p.titulo)}</div>
+              <div class="prog-meta">
+                <span>📍 ${esc(p.local)}</span>
+                <span>🏷️ ${esc(p.cat)}</span>
+              </div>
+              ${p.obs ? `<div class="mu">${esc(p.obs)}</div>` : ""}
+              ${isTeam ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--bd)">
+                <select data-prog-st="${p.id}" style="width:auto;padding:4px 8px;font-size:12px">
+                  ${Object.entries(STATUS_MAP).map(([k, v]) => `<option value="${k}" ${p.status === k ? "selected" : ""}>${v.ico} ${v.lbl}</option>`).join("")}
+                </select>
+                <button type="button" data-act="editProg" data-id="${p.id}" style="padding:4px 9px;font-size:12px">✏️ Editar</button>
+                <button type="button" class="dng" data-act="delProg" data-id="${p.id}" style="padding:4px 9px;font-size:12px">🗑️</button>
+              </div>` : ""}
+            </div>`;
+          }).join("") || '<div class="mu">Nenhuma atividade cadastrada para este filtro.</div>'}
+        </div>
+      </div>`;
+  }
+
+  function renderMods() {
+    const types = ["ALL", ...new Set(state.mods.map(m => m.tipo))];
+    const list = state.mods.filter(m => modFilter === "ALL" || m.tipo === modFilter);
+    return `
+      <div class="card">
+        <div class="sec-hdr">
+          <div>
+            <h2>⚽ Modalidades Esportivas &amp; Torneios</h2>
+            <div class="mu">Esportes coletivos, individuais e torneios de salão · Integrado aos interesses marcados nas inscrições.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${isTeam ? `<button type="button" class="pri" data-act="newMod">＋ Nova Modalidade</button>` : ""}<button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+        </div>
+        <div class="pills">
+          ${types.map(t => `<button type="button" class="pill ${modFilter === t ? "on" : ""}" data-mflt="${esc(t)}">${t === "ALL" ? "Todas" : esc(t)}</button>`).join("")}
+        </div>
+        <div class="grid">
+          ${list.map(m => {
+            const interessados = m.regKey ? participants.filter(p => p.esportes.includes(m.regKey)) : [];
+            return `<div class="card" style="margin-bottom:0;border-top:4px solid var(--ac2)">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div>
+                  <span class="st st-done">${esc(m.tipo)}</span>
+                  <h3 style="margin:6px 0 2px;font-size:16.5px">${esc(m.nome)}</h3>
+                  <div class="mu"><b>Formato:</b> ${esc(m.formato)}</div>
+                  <div class="mu"><b>Local:</b> ${esc(m.local)}</div>
+                </div>
+                ${m.regKey ? `<span class="st st-live" title="Pessoas que marcaram interesse na inscrição">👥 ${interessados.length} insc.</span>` : ""}
+              </div>
+              ${m.equipes && m.equipes.length ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">${m.equipes.map(eq => `<span class="st st-soon">🚩 ${esc(eq)}</span>`).join("")}</div>` : ""}
+              ${m.obs ? `<div class="mu" style="margin-top:8px">${esc(m.obs)}</div>` : ""}
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
+                ${m.regKey ? `<button type="button" data-act="verInteressados" data-id="${m.id}" style="padding:5px 10px;font-size:12px">👥 Ver Interessados (${interessados.length})</button>` : ""}
+                ${isTeam ? `
+                  <button type="button" data-act="editMod" data-id="${m.id}" style="padding:5px 10px;font-size:12px">✏️ Editar</button>
+                  <button type="button" class="dng" data-act="delMod" data-id="${m.id}" style="padding:5px 10px;font-size:12px">🗑️</button>
+                ` : ""}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderGincanas() {
+    return `
+      <div class="card">
+        <div class="sec-hdr">
+          <div>
+            <h2>📖 Gincanas Bíblicas Dinâmicas (Pré-Culto no Auditório)</h2>
+            <div class="mu">Dinâmicas curtas antes dos cultos com animação dos líderes · Premiação com <b>brindes, chocolates e vouchers da Cantina</b> (sem medalhas/troféus).</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${isTeam ? `<button type="button" class="pri" data-act="newGinc">＋ Nova Gincana</button>` : ""}<button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+        </div>
+        <div class="grid">
+          ${state.gincanas.map(g => `
+            <div class="card" style="margin-bottom:0;border-left:5px solid var(--gold)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <span class="st st-call">🍫 ${esc(g.premio)}</span>
+                <span class="mu" style="font-weight:700">${esc(g.turno)}</span>
+              </div>
+              <h3 style="margin:8px 0 4px;font-size:17px">${esc(g.nome)}</h3>
+              <div class="mu"><b>Animadores:</b> ${esc(g.animadores)}</div>
+              <p style="margin:6px 0;font-size:13px">${esc(g.desc)}</p>
+              ${g.ganhadores ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--ok-bg);font-size:12.5px"><b>🎉 Ganhadores:</b> ${esc(g.ganhadores)}</div>` : ""}
+              ${isTeam ? `<div style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
+                <button type="button" data-act="editGinc" data-id="${g.id}" style="padding:5px 10px;font-size:12px">✏️ Editar / Ganhadores</button>
+                <button type="button" class="dng" data-act="delGinc" data-id="${g.id}" style="padding:5px 10px;font-size:12px">🗑️</button>
+              </div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderPodium() {
+    return `
+      <div class="card">
+        <div class="sec-hdr">
+          <div>
+            <h2>🏆 Podium Oficial &amp; Controle de Premiação</h2>
+            <div class="mu"><b>Medalhas (1º, 2º e 3º):</b> entregues aos participantes · <b>Troféus Simbólicos:</b> apenas para foto no pódio (retornam à IBCT).</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${isTeam ? `<button type="button" class="pri" data-act="newPod">＋ Novo Podium</button>` : ""}<button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+        </div>
+        <div class="grid-2">
+          ${state.podium.map(pd => `
+            <div class="pod-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0;font-size:16px;color:var(--ac)">${esc(pd.mod)}</h3>
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <span class="st ${pd.medEntregue ? "st-live" : "st-soon"}">${pd.medEntregue ? "✅ Medalhas Entregues" : "🏅 Medalhas Pendentes"}</span>
+                  ${pd.temTrofeu ? `<span class="st st-done">🏆 Troféu Simbólico: ${esc(pd.trofeuStatus)}</span>` : ""}
+                </div>
+              </div>
+              <div class="pod-slots">
+                <div class="pod-slot p1"><span class="pod-med">🥇</span><span class="pod-pos">1º Lugar</span><div class="pod-name">${esc(pd.p1 || "A definir")}</div></div>
+                <div class="pod-slot p2"><span class="pod-med">🥈</span><span class="pod-pos">2º Lugar</span><div class="pod-name">${esc(pd.p2 || "A definir")}</div></div>
+                <div class="pod-slot p3"><span class="pod-med">🥉</span><span class="pod-pos">3º Lugar</span><div class="pod-name">${esc(pd.p3 || "A definir")}</div></div>
+              </div>
+              ${isTeam ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
+                <button type="button" data-act="editPod" data-id="${pd.id}" style="padding:5px 10px;font-size:12px">✏️ Atualizar Podium</button>
+                <button type="button" data-act="togMed" data-id="${pd.id}" style="padding:5px 10px;font-size:12px">${pd.medEntregue ? "↩️ Desmarcar Medalhas" : "✅ Marcar Medalhas Entregues"}</button>
+                <button type="button" class="dng" data-act="delPod" data-id="${pd.id}" style="padding:5px 10px;font-size:12px">🗑️</button>
+              </div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+  }
+
+  function filteredMegParticipants() {
+    return participants.filter(p => {
+      if (!p.wa) return false;
+      if (meg.age !== "all" && p.ageGrp !== meg.age) return false;
+      if (meg.esp !== "ALL" && !p.esportes.includes(meg.esp)) return false;
+      if (meg.sexo && p.sexo !== meg.sexo) return false;
+      if (meg.ec === "CASADO" && p.estCivil !== "Casado(a)") return false;
+      if (meg.ec === "SOLTEIRO" && p.estCivil === "Casado(a)") return false;
+      return true;
+    });
+  }
+
+  function formatMegMsg(tplText, p) {
+    const modLbl = meg.esp !== "ALL" ? meg.esp : meg.tpl;
+    return String(tplText || "")
+      .replace(/\{nome\}/g, p ? p.nome.split(" ")[0] : "irmão(ã)")
+      .replace(/\{modalidade\}/g, modLbl)
+      .replace(/\{horario\}/g, meg.horario || "em instantes")
+      .replace(/\{local\}/g, meg.local || "Quadra / Campo");
+  }
+
+  function renderMega() {
+    if (!isTeam) {
+      return `<div class="card" style="text-align:center;padding:34px 18px">
+        <div style="font-size:42px;margin-bottom:8px">📣🔒</div>
+        <h2 style="margin:0 0 6px;color:var(--ac)">Megafone Digital — Área Exclusiva da Equipe</h2>
+        <p class="mu" style="max-width:520px;margin:0 auto 16px">Para proteger os telefones dos participantes e liberar os disparos por grupo e modalidade, faça login com o usuário e senha da equipe de Esportes.</p>
+        <button type="button" class="pri" id="btnUnlockMega">🔐 Entrar como Equipe de Esportes</button>
+      </div>`;
+    }
+    if (!meg.text) meg.text = state.msgTemplates[meg.tpl] || state.msgTemplates.Geral;
+    const list = filteredMegParticipants();
+    const calledCount = list.filter(p => state.calledMap[p.pid]).length;
+    const groupBroadcast = formatMegMsg(meg.text, null);
+
+    return `
+      <div class="card">
+        <div class="sec-hdr">
+          <div>
+            <h2>📣 Megafone Digital — Chamadas no WhatsApp</h2>
+            <div class="mu">Filtre por faixa etária, modalidade escolhida na inscrição ou perfil e dispare chamadas editáveis em 1 clique.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" data-act="clearCalls">🧹 Limpar marcações (${calledCount})</button>
+            <button type="button" data-act="cfgCreds">🔑 Usuário/Senha Equipe</button>
+            <button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button>
+          </div>
+        </div>
+
+        <div class="pills">
+          ${AGE_GROUPS.map(g => {
+            const c = participants.filter(p => p.wa && (g.k === "all" || p.ageGrp === g.k)).length;
+            return `<button type="button" class="pill ${meg.age === g.k ? "on" : ""}" data-mage="${g.k}">${g.lbl} (${c})</button>`;
+          }).join("")}
+        </div>
+
+        <div class="row" style="margin-bottom:12px">
+          <label class="fld">Modalidade marcada na inscrição
+            <select id="megEsp">
+              <option value="ALL" ${meg.esp === "ALL" ? "selected" : ""}>Todas as modalidades</option>
+              ${REG_MODALIDADES.map(sp => {
+                const n = participants.filter(p => p.wa && p.esportes.includes(sp)).length;
+                return `<option value="${esc(sp)}" ${meg.esp === sp ? "selected" : ""}>${esc(sp)} (${n})</option>`;
+              }).join("")}
+            </select>
+          </label>
+          <label class="fld">Sexo
+            <select id="megSexo">
+              <option value="" ${meg.sexo === "" ? "selected" : ""}>Todos</option>
+              <option value="M" ${meg.sexo === "M" ? "selected" : ""}>Masculino</option>
+              <option value="F" ${meg.sexo === "F" ? "selected" : ""}>Feminino</option>
+            </select>
+          </label>
+          <label class="fld">Estado Civil (Jogos Casados × Solteiros)
+            <select id="megEc">
+              <option value="" ${meg.ec === "" ? "selected" : ""}>Todos</option>
+              <option value="CASADO" ${meg.ec === "CASADO" ? "selected" : ""}>Casados(as)</option>
+              <option value="SOLTEIRO" ${meg.ec === "SOLTEIRO" ? "selected" : ""}>Solteiros(as) / Ímpares</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card" style="background:var(--soft);margin-bottom:14px">
+          <div class="row" style="margin-bottom:8px">
+            <label class="fld">Modelo de Mensagem
+              <select id="megTpl">
+                ${Object.keys(state.msgTemplates).map(k => `<option value="${esc(k)}" ${meg.tpl === k ? "selected" : ""}>${esc(k)}</option>`).join("")}
+              </select>
+            </label>
+            <label class="fld">Horário ({horario})<input id="megHora" value="${esc(meg.horario)}" placeholder="Ex.: 16h10"></label>
+            <label class="fld">Local ({local})<input id="megLocal" value="${esc(meg.local)}" placeholder="Ex.: Campo Principal"></label>
+          </div>
+          <label class="fld">Texto da Chamada (editável · use {nome}, {modalidade}, {horario}, {local})
+            <textarea id="megTxt" rows="3">${esc(meg.text)}</textarea>
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+            <button type="button" class="pri" id="btnCopyGroup">📋 Copiar Chamada para Grupos WhatsApp</button>
+            <button type="button" id="btnSaveTpl">💾 Salvar modelo para "${esc(meg.tpl)}"</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <b>Lista de Chamada Individual (${list.length} contato(s) filtrado(s))</b>
+          <span class="mu">Toque em <b>📲 Chamar</b> para abrir o WhatsApp com o nome da pessoa já preenchido.</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr><th>Participante</th><th>Grupo / Idade</th><th>Interesses (Inscrição)</th><th>WhatsApp</th><th>Ação Megafone</th></tr>
+            </thead>
+            <tbody>
+              ${list.slice(0, 250).map(p => {
+                const msg = formatMegMsg(meg.text, p);
+                const called = !!state.calledMap[p.pid];
+                const gLbl = AGE_GROUPS.find(g => g.k === p.ageGrp)?.lbl || "";
+                return `<tr style="${called ? "opacity:0.65" : ""}">
+                  <td><strong>${esc(p.nome)}</strong><div class="mu">${p.sexo === "M" ? "♂" : p.sexo === "F" ? "♀" : ""} ${esc(p.estCivil || "")}</div></td>
+                  <td>${esc(gLbl)}<div class="mu">${p.idade != null ? p.idade + " anos" : "Idade n/i"}</div></td>
+                  <td>${p.esportes.length ? p.esportes.map(s => `<span class="st st-soon" style="margin:1px">${esc(s)}</span>`).join("") : '<span class="mu">—</span>'}</td>
+                  <td>${esc(p.telRaw)}<div class="mu">${esc(p.telOrig)}</div></td>
+                  <td>
+                    <div style="display:flex;gap:6px;align-items:center">
+                      <a class="bt ${called ? "" : "ok"}" data-call="${p.pid}" href="https://wa.me/${p.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${called ? "✓ Chamado" : "📲 Chamar"}</a>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join("") || `<tr><td colspan="5" class="mu">Nenhum participante com WhatsApp encontrado para este filtro.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    updateAuthUI();
+    renderTabs();
+    const m = $("#appMain");
+    if (curTab === "prog") m.innerHTML = renderProg();
+    else if (curTab === "mods") m.innerHTML = renderMods();
+    else if (curTab === "ginc") m.innerHTML = renderGincanas();
+    else if (curTab === "pod") m.innerHTML = renderPodium();
+    else if (curTab === "mega") m.innerHTML = renderMega();
+  }
+
+  function openModal(html) {
+    $("#modalBox").innerHTML = html;
+    $("#modalOv").classList.add("show");
+  }
+  function closeModal() {
+    $("#modalOv").classList.remove("show");
+  }
+
+  function showLoginModal() {
+    openModal(`
+      <div class="md-hdr"><h3>🔐 Acesso Equipe de Esportes</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <p class="mu" style="margin-top:0">Login exclusivo dos líderes de Esportes, Competições e Gincanas (diferente do Painel Geral).</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="fld">Usuário<input id="lgUser" placeholder="esportes" autocomplete="username"></label>
+        <label class="fld">Senha / PIN<input id="lgPass" type="password" placeholder="•••••••" autocomplete="current-password"></label>
+        <div class="mu" style="font-size:11.5px">Padrão inicial: usuário <code>esportes</code> · senha <code>cre2027</code> (pode ser alterada no Megafone).</div>
+        <button type="button" class="pri" id="btnDoLogin">Entrar no Modo Equipe</button>
+      </div>
+    `);
+    $("#btnDoLogin").onclick = () => {
+      const u = ($("#lgUser").value || "").trim().toLowerCase();
+      const p = ($("#lgPass").value || "").trim();
+      if (u === String(state.creds.user || "esportes").toLowerCase() && p === String(state.creds.pass || "cre2027")) {
+        isTeam = true;
+        sessionStorage.setItem(AUTH_KEY, "1");
+        closeModal();
+        toast("Modo Equipe liberado!");
+        render();
+      } else {
+        toast("Usuário ou senha incorretos.");
+      }
+    };
+  }
+
+  function showProgModal(item = null) {
+    const it = item || { id: "", dia: "SAB", turno: "Tarde", hora: "14:00", titulo: "", local: "", cat: "Esporte", status: "soon", obs: "" };
+    openModal(`
+      <div class="md-hdr"><h3>${item ? "✏️ Editar Atividade" : "＋ Nova Atividade na Programação"}</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="row">
+          <label class="fld">Dia<select id="epDia">${DAYS.map(d => `<option value="${d.k}" ${it.dia === d.k ? "selected" : ""}>${d.lbl}</option>`).join("")}</select></label>
+          <label class="fld">Turno<select id="epTurno">${SHIFTS.map(s => `<option ${it.turno === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+          <label class="fld">Horário<input id="epHora" value="${esc(it.hora)}" placeholder="14:00"></label>
+        </div>
+        <label class="fld">Título da Atividade<input id="epTit" value="${esc(it.titulo)}" placeholder="Ex.: Vôlei Feminino Casadas × Solteiras"></label>
+        <div class="row">
+          <label class="fld">Local<input id="epLoc" value="${esc(it.local)}" placeholder="Quadra / Campo / Auditório"></label>
+          <label class="fld">Categoria<select id="epCat">${["Esporte", "Torneio", "Gincana", "Podium"].map(c => `<option ${it.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+        </div>
+        <label class="fld">Observações<textarea id="epObs" rows="2">${esc(it.obs || "")}</textarea></label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button type="button" class="pri" id="btnSaveProg" style="flex:1">💾 Salvar na Programação</button><button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+      </div>
+    `);
+    $("#btnSaveProg").onclick = async () => {
+      const titulo = $("#epTit").value.trim();
+      if (!titulo) return toast("Informe o título.");
+      const obj = {
+        id: it.id || uid("p"),
+        dia: $("#epDia").value,
+        turno: $("#epTurno").value,
+        hora: $("#epHora").value.trim() || "—",
+        titulo,
+        local: $("#epLoc").value.trim() || "A definir",
+        cat: $("#epCat").value,
+        status: it.status || "soon",
+        obs: $("#epObs").value.trim()
+      };
+      if (it.id) state.prog = state.prog.map(x => x.id === it.id ? obj : x);
+      else state.prog.push(obj);
+      closeModal();
+      render();
+      await saveStateCloud();
+      toast("Programação atualizada!");
+    };
+  }
+
+  function showModModal(item = null) {
+    const it = item || { id: "", nome: "", formato: "", tipo: "Esporte Coletivo", local: "", regKey: "", equipes: [], obs: "" };
+    openModal(`
+      <div class="md-hdr"><h3>${item ? "✏️ Editar Modalidade" : "＋ Nova Modalidade / Torneio"}</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="fld">Nome da Modalidade<input id="emNome" value="${esc(it.nome)}" placeholder="Ex.: Basquete 3×3"></label>
+        <div class="row">
+          <label class="fld">Tipo<select id="emTipo">${["Esporte Coletivo", "Esporte Individual", "Esporte Infantil", "Torneio de Salão"].map(t => `<option ${it.tipo === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          <label class="fld">Formato<input id="emFmt" value="${esc(it.formato)}" placeholder="Ex.: Casados × Solteiros"></label>
+        </div>
+        <div class="row">
+          <label class="fld">Local<input id="emLoc" value="${esc(it.local)}" placeholder="Quadra / Salão de Jogos"></label>
+          <label class="fld">Vincular filtro da inscrição (opcional)
+            <select id="emReg">
+              <option value="">— Nenhum —</option>
+              ${REG_MODALIDADES.map(r => `<option value="${esc(r)}" ${it.regKey === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+            </select>
+          </label>
+        </div>
+        <label class="fld">Equipes / Duplas (separadas por vírgula)<input id="emEq" value="${esc((it.equipes || []).join(", "))}" placeholder="Time A, Time B"></label>
+        <label class="fld">Regras / Observações<textarea id="emObs" rows="2">${esc(it.obs || "")}</textarea></label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button type="button" class="pri" id="btnSaveMod" style="flex:1">💾 Salvar Modalidade</button><button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+      </div>
+    `);
+    $("#btnSaveMod").onclick = async () => {
+      const nome = $("#emNome").value.trim();
+      if (!nome) return toast("Informe o nome.");
+      const obj = {
+        id: it.id || uid("m"),
+        nome,
+        tipo: $("#emTipo").value,
+        formato: $("#emFmt").value.trim() || "Livre",
+        local: $("#emLoc").value.trim() || "A definir",
+        regKey: $("#emReg").value,
+        equipes: $("#emEq").value.split(",").map(s => s.trim()).filter(Boolean),
+        obs: $("#emObs").value.trim()
+      };
+      if (it.id) state.mods = state.mods.map(x => x.id === it.id ? obj : x);
+      else state.mods.push(obj);
+      closeModal();
+      render();
+      await saveStateCloud();
+      toast("Modalidade salva!");
+    };
+  }
+
+  function showGincModal(item = null) {
+    const it = item || { id: "", nome: "", turno: "Pré-Culto (19h15)", animadores: "Equipe Esportes & Gincanas", premio: "Chocolates + Vouchers Cantina", desc: "", ganhadores: "" };
+    openModal(`
+      <div class="md-hdr"><h3>${item ? "✏️ Editar Gincana Bíblica" : "＋ Nova Gincana Bíblica"}</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="fld">Nome da Gincana<input id="egNome" value="${esc(it.nome)}" placeholder="Ex.: Esgrima Bíblica"></label>
+        <div class="row">
+          <label class="fld">Momento / Turno<input id="egTurno" value="${esc(it.turno)}"></label>
+          <label class="fld">Brinde / Premiação<input id="egPremio" value="${esc(it.premio)}"></label>
+        </div>
+        <label class="fld">Animadores<input id="egAnim" value="${esc(it.animadores)}"></label>
+        <label class="fld">Como funciona<textarea id="egDesc" rows="2">${esc(it.desc || "")}</textarea></label>
+        <label class="fld">Ganhadores (para registro na hora)<input id="egGan" value="${esc(it.ganhadores || "")}" placeholder="Ex.: Maria (voucher), João (chocolate)"></label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button type="button" class="pri" id="btnSaveGinc" style="flex:1">💾 Salvar Gincana</button><button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+      </div>
+    `);
+    $("#btnSaveGinc").onclick = async () => {
+      const nome = $("#egNome").value.trim();
+      if (!nome) return toast("Informe o nome.");
+      const obj = {
+        id: it.id || uid("g"),
+        nome,
+        turno: $("#egTurno").value.trim(),
+        premio: $("#egPremio").value.trim() || "Brindes",
+        animadores: $("#egAnim").value.trim(),
+        desc: $("#egDesc").value.trim(),
+        ganhadores: $("#egGan").value.trim()
+      };
+      if (it.id) state.gincanas = state.gincanas.map(x => x.id === it.id ? obj : x);
+      else state.gincanas.push(obj);
+      closeModal();
+      render();
+      await saveStateCloud();
+      toast("Gincana salva!");
+    };
+  }
+
+  function showPodModal(item = null) {
+    const it = item || { id: "", mod: "", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "Com a Igreja (para foto)", medEntregue: false };
+    openModal(`
+      <div class="md-hdr"><h3>${item ? "🏆 Atualizar Podium" : "＋ Novo Podium"}</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="fld">Modalidade<input id="epdMod" value="${esc(it.mod)}" placeholder="Ex.: Futebol Masculino"></label>
+        <label class="fld">🥇 1º Lugar<input id="epd1" value="${esc(it.p1)}" placeholder="Nome ou equipe campeã"></label>
+        <label class="fld">🥈 2º Lugar<input id="epd2" value="${esc(it.p2)}" placeholder="Nome ou equipe vice"></label>
+        <label class="fld">🥉 3º Lugar<input id="epd3" value="${esc(it.p3)}" placeholder="Nome ou equipe 3º lugar"></label>
+        <div class="row">
+          <label class="fld">Possui Troféu Simbólico (só para foto)?
+            <select id="epdTrf"><option value="0" ${!it.temTrofeu ? "selected" : ""}>Não (apenas medalhas)</option><option value="1" ${it.temTrofeu ? "selected" : ""}>Sim — Troféu Simbólico da IBCT</option></select>
+          </label>
+          <label class="fld">Situação do Troféu Simbólico
+            <select id="epdTrfSt">
+              <option ${it.trofeuStatus === "Com a Igreja (para foto)" ? "selected" : ""}>Com a Igreja (para foto)</option>
+              <option ${it.trofeuStatus === "Na foto do Podium" ? "selected" : ""}>Na foto do Podium</option>
+              <option ${it.trofeuStatus === "Devolvido à Igreja" ? "selected" : ""}>Devolvido à Igreja</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button type="button" class="pri" id="btnSavePod" style="flex:1">💾 Salvar Podium</button><button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+      </div>
+    `);
+    $("#btnSavePod").onclick = async () => {
+      const mod = $("#epdMod").value.trim();
+      if (!mod) return toast("Informe a modalidade.");
+      const obj = {
+        id: it.id || uid("pd"),
+        mod,
+        p1: $("#epd1").value.trim(),
+        p2: $("#epd2").value.trim(),
+        p3: $("#epd3").value.trim(),
+        temTrofeu: $("#epdTrf").value === "1",
+        trofeuStatus: $("#epdTrf").value === "1" ? $("#epdTrfSt").value : "—",
+        medEntregue: !!it.medEntregue
+      };
+      if (it.id) state.podium = state.podium.map(x => x.id === it.id ? obj : x);
+      else state.podium.push(obj);
+      closeModal();
+      render();
+      await saveStateCloud();
+      toast("Podium atualizado!");
+    };
+  }
+
+  document.addEventListener("click", async e => {
+    const tBtn = e.target.closest("[data-tab]");
+    if (tBtn) { curTab = tBtn.dataset.tab; render(); return; }
+
+    const dBtn = e.target.closest("[data-day]");
+    if (dBtn) { progDay = dBtn.dataset.day; render(); return; }
+
+    const mfBtn = e.target.closest("[data-mflt]");
+    if (mfBtn) { modFilter = mfBtn.dataset.mflt; render(); return; }
+
+    const mgAge = e.target.closest("[data-mage]");
+    if (mgAge) { meg.age = mgAge.dataset.mage; render(); return; }
+
+    const callBtn = e.target.closest("[data-call]");
+    if (callBtn) {
+      state.calledMap[callBtn.dataset.call] = Date.now();
+      saveStateCloud();
+      setTimeout(render, 200);
+      return;
+    }
+
+    if (e.target.id === "btnTheme") {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      return;
+    }
+    if (e.target.id === "btnSyncNow") { syncAll(); return; }
+    if (e.target.id === "btnAuth" || e.target.id === "btnUnlockMega") {
+      if (isTeam && e.target.id === "btnAuth") {
+        isTeam = false;
+        sessionStorage.removeItem(AUTH_KEY);
+        toast("Saiu do Modo Equipe.");
+        render();
+      } else {
+        showLoginModal();
+      }
+      return;
+    }
+    if (e.target.id === "btnCopyGroup") {
+      try {
+        await navigator.clipboard.writeText(formatMegMsg(meg.text, null));
+        toast("Chamada copiada! Cole no grupo de WhatsApp.");
+      } catch (_) { toast("Não foi possível copiar."); }
+      return;
+    }
+    if (e.target.id === "btnSaveTpl") {
+      state.msgTemplates[meg.tpl] = meg.text;
+      await saveStateCloud();
+      toast(`Modelo "${meg.tpl}" salvo!`);
+      return;
+    }
+    if (e.target.id === "btnLimparCache") {
+      if ("caches" in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map(k => caches.delete(k)));
+      }
+      if (navigator.serviceWorker) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      toast("Cache limpo! Recarregando…");
+      setTimeout(() => location.reload(), 500);
+      return;
+    }
+
+    const actBtn = e.target.closest("[data-act]");
+    if (!actBtn) return;
+    const act = actBtn.dataset.act, id = actBtn.dataset.id;
+
+    if (act === "goHome") { closeModal(); curTab = "prog"; progDay = "ALL"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    else if (act === "exitTeam") { closeModal(); isTeam = false; sessionStorage.removeItem(AUTH_KEY); curTab = "prog"; render(); toast("Edição encerrada. Retornando à tela principal."); return; }
+    else if (act === "newProg") showProgModal();
+    else if (act === "editProg") showProgModal(state.prog.find(x => x.id === id));
+    else if (act === "delProg") { state.prog = state.prog.filter(x => x.id !== id); render(); saveStateCloud(); }
+    else if (act === "newMod") showModModal();
+    else if (act === "editMod") showModModal(state.mods.find(x => x.id === id));
+    else if (act === "delMod") { state.mods = state.mods.filter(x => x.id !== id); render(); saveStateCloud(); }
+    else if (act === "verInteressados") {
+      const m = state.mods.find(x => x.id === id);
+      if (!m) return;
+      const ints = participants.filter(p => p.esportes.includes(m.regKey));
+      openModal(`
+        <div class="md-hdr"><h3>👥 Interessados — ${esc(m.nome)} (${ints.length})</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+        <div style="max-height:55vh;overflow:auto">
+          ${ints.length ? ints.map(p => `<div style="padding:7px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px">
+            <div><strong>${esc(p.nome)}</strong> <span class="mu">(${p.idade ?? "?"} anos · ${p.sexo || "?"})</span></div>
+            ${isTeam && p.wa ? `<a class="bt ok" style="padding:3px 9px;font-size:11.5px" href="https://wa.me/${p.wa}" target="_blank" rel="noopener">📲 WhatsApp</a>` : ""}
+          </div>`).join("") : '<div class="mu">Nenhum participante marcou esta modalidade na inscrição ainda.</div>'}
+        </div>
+        ${isTeam && ints.length ? `<div style="margin-top:12px"><button type="button" class="pri" id="btnIrMegaMod">📣 Abrir no Megafone Digital</button></div>` : ""}
+      `);
+      const bm = $("#btnIrMegaMod");
+      if (bm) bm.onclick = () => {
+        meg.esp = m.regKey;
+        if (state.msgTemplates[m.regKey]) { meg.tpl = m.regKey; meg.text = state.msgTemplates[m.regKey]; }
+        meg.local = m.local;
+        curTab = "mega";
+        closeModal();
+        render();
+      };
+    }
+    else if (act === "newGinc") showGincModal();
+    else if (act === "editGinc") showGincModal(state.gincanas.find(x => x.id === id));
+    else if (act === "delGinc") { state.gincanas = state.gincanas.filter(x => x.id !== id); render(); saveStateCloud(); }
+    else if (act === "newPod") showPodModal();
+    else if (act === "editPod") showPodModal(state.podium.find(x => x.id === id));
+    else if (act === "togMed") { state.podium = state.podium.map(x => x.id === id ? { ...x, medEntregue: !x.medEntregue } : x); render(); saveStateCloud(); }
+    else if (act === "delPod") { state.podium = state.podium.filter(x => x.id !== id); render(); saveStateCloud(); }
+    else if (act === "clearCalls") { state.calledMap = {}; render(); saveStateCloud(); toast("Marcações limpas."); }
+    else if (act === "cfgCreds") {
+      openModal(`
+        <div class="md-hdr"><h3>🔑 Usuário e Senha da Equipe</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label class="fld">Novo Usuário<input id="ncU" value="${esc(state.creds.user)}"></label>
+          <label class="fld">Nova Senha<input id="ncP" value="${esc(state.creds.pass)}"></label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button type="button" class="pri" id="btnSvCreds" style="flex:1">💾 Salvar Credenciais</button><button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
+        </div>
+      `);
+      $("#btnSvCreds").onclick = async () => {
+        const u = $("#ncU").value.trim(), p = $("#ncP").value.trim();
+        if (!u || !p) return toast("Preencha usuário e senha.");
+        state.creds = { user: u, pass: p };
+        closeModal();
+        await saveStateCloud();
+        toast("Credenciais atualizadas!");
+      };
+    }
+  });
+
+  document.addEventListener("change", e => {
+    if (e.target.dataset.progSt) {
+      const id = e.target.dataset.progSt;
+      state.prog = state.prog.map(x => x.id === id ? { ...x, status: e.target.value } : x);
+      render();
+      saveStateCloud();
+      return;
+    }
+    if (e.target.id === "megEsp") { meg.esp = e.target.value; render(); return; }
+    if (e.target.id === "megSexo") { meg.sexo = e.target.value; render(); return; }
+    if (e.target.id === "megEc") { meg.ec = e.target.value; render(); return; }
+    if (e.target.id === "megTpl") {
+      meg.tpl = e.target.value;
+      meg.text = state.msgTemplates[meg.tpl] || state.msgTemplates.Geral;
+      render();
+      return;
+    }
+  });
+
+  document.addEventListener("input", e => {
+    if (e.target.id === "megHora") meg.horario = e.target.value;
+    if (e.target.id === "megLocal") meg.local = e.target.value;
+    if (e.target.id === "megTxt") meg.text = e.target.value;
+  });
+
+  $("#modalOv").addEventListener("click", e => { if (e.target === $("#modalOv")) closeModal(); });
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $("#pwaBar").classList.add("show");
+  });
+  $("#btnPwaInst").onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    $("#pwaBar").classList.remove("show");
+  };
+  $("#btnPwaClose").onclick = () => $("#pwaBar").classList.remove("show");
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => null);
+  }
+
+  applyTheme(localStorage.getItem(THEME_KEY) || "light");
+  render();
+  syncAll();
+})();
+</script>
+</body>
+</html>

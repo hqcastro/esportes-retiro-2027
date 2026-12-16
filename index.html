@@ -443,7 +443,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v9</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v10</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -461,7 +461,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v9";
+  const APP_VER = "v10";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -1148,8 +1148,37 @@
                 ${Object.keys(state.msgTemplates).map(k => `<option value="${esc(k)}" ${meg.tpl === k ? "selected" : ""}>${esc(k)}</option>`).join("")}
               </select>
             </label>
-            <label class="fld">Horário ({horario})<input id="megHora" value="${esc(meg.horario)}" placeholder="Ex.: 16h10"></label>
-            <label class="fld">Local ({local})<input id="megLocal" value="${esc(meg.local)}" placeholder="Ex.: Campo Principal"></label>
+            <label class="fld">Horário ({horario})
+              <select id="megHoraSel" style="margin-bottom:4px">
+                ${(() => {
+                  const baseH = ["Agora", "Em 10 min", "Após o culto", "09:00", "13:45", "14:00", "14:30", "15:00", "16:00", "16:10", "19:15"];
+                  const progH = (state.prog || []).map(p => String(p.hora || "").trim()).filter(Boolean);
+                  const opts = [...new Set([...baseH, ...progH])];
+                  const hasCur = opts.includes(meg.horario);
+                  return opts.map(h => `<option value="${esc(h)}" ${meg.horario === h ? "selected" : ""}>🕒 ${esc(h)}</option>`).join("")
+                    + `<option value="__custom__" ${!hasCur ? "selected" : ""}>✏️ Outro horário (digitar abaixo)</option>`;
+                })()}
+              </select>
+              <input id="megHora" value="${esc(meg.horario)}" placeholder="Ou digite livremente (ex.: 16h15)">
+            </label>
+            <label class="fld">Local ({local})
+              <select id="megLocalSel" style="margin-bottom:4px">
+                ${(() => {
+                  const baseL = [
+                    "Campo de Futebol e espaço gramado ao lado",
+                    "Espaço da Cantina",
+                    "Espaço atrás do Check-in",
+                    "Auditório Principal"
+                  ];
+                  const progL = (state.prog || []).map(p => String(p.local || "").trim()).filter(Boolean);
+                  const opts = [...new Set([...baseL, ...progL])];
+                  const hasCur = opts.includes(meg.local);
+                  return opts.map(l => `<option value="${esc(l)}" ${meg.local === l ? "selected" : ""}>📍 ${esc(l)}</option>`).join("")
+                    + `<option value="__custom__" ${!hasCur ? "selected" : ""}>✏️ Outro local (digitar abaixo)</option>`;
+                })()}
+              </select>
+              <input id="megLocal" value="${esc(meg.local)}" placeholder="Ou digite livremente">
+            </label>
           </div>
           <label class="fld">Texto da Chamada (editável · use {nome}, {modalidade}, {horario}, {local})
             <textarea id="megTxt" rows="3">${esc(meg.text)}</textarea>
@@ -1604,11 +1633,39 @@
       render();
       return;
     }
+    if (e.target.id === "megHoraSel") {
+      if (e.target.value === "__custom__") {
+        const inp = $("#megHora");
+        if (inp) { inp.focus(); inp.select(); }
+      } else {
+        meg.horario = e.target.value;
+        render();
+      }
+      return;
+    }
+    if (e.target.id === "megLocalSel") {
+      if (e.target.value === "__custom__") {
+        const inp = $("#megLocal");
+        if (inp) { inp.focus(); inp.select(); }
+      } else {
+        meg.local = e.target.value;
+        render();
+      }
+      return;
+    }
   });
 
   document.addEventListener("input", e => {
-    if (e.target.id === "megHora") meg.horario = e.target.value;
-    if (e.target.id === "megLocal") meg.local = e.target.value;
+    if (e.target.id === "megHora") {
+      meg.horario = e.target.value;
+      const sel = $("#megHoraSel");
+      if (sel) sel.value = [...sel.options].some(o => o.value === meg.horario && o.value !== "__custom__") ? meg.horario : "__custom__";
+    }
+    if (e.target.id === "megLocal") {
+      meg.local = e.target.value;
+      const sel = $("#megLocalSel");
+      if (sel) sel.value = [...sel.options].some(o => o.value === meg.local && o.value !== "__custom__") ? meg.local : "__custom__";
+    }
     if (e.target.id === "megTxt") meg.text = e.target.value;
   });
 

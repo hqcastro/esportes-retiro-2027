@@ -103,6 +103,7 @@
     }
     .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.2px; }
     .brand p { margin: 2px 0 0; font-size: 12.5px; opacity: 0.92; }
+    .brand p.hero-verse { margin: 5px 0 0; font-size: 12px; opacity: 0.95; font-style: italic; color: #fff7ed; line-height: 1.35; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .hbtn {
       border: 1px solid rgba(255,255,255,0.34);
@@ -408,6 +409,7 @@
         <div>
           <h1>Esportes, Competições &amp; Gincanas</h1>
           <p>Retiro Espiritual 2027 · <strong>CRÊ SER</strong> (Ano do Crescimento) · IBCT</p>
+          <p class="hero-verse">“Seguindo a verdade em amor, cresçamos em tudo naquele que é a cabeça, Cristo.” — <strong style="font-style:normal">Efésios 4.15 (NAA)</strong></p>
         </div>
       </div>
       <div class="hero-actions">
@@ -443,7 +445,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v10</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v11</b> (15/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -461,7 +463,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v10";
+  const APP_VER = "v11";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -1241,7 +1243,7 @@
   }
 
   function showQrModal() {
-    const appUrl = "https://esporte-retiro.ibct.org.br";
+    const appUrl = "https://esportes-retiro.ibct.org.br";
     openModal(`
       <div class="md-hdr"><h3>📲 QR Code Oficial — Esportes 2027</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
       <div style="text-align:center">

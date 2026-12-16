@@ -445,7 +445,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v11</b> (15/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v12</b> (15/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -463,7 +463,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v11";
+  const APP_VER = "v12";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -560,6 +560,7 @@
       "Gincanas Bíblicas": "📣 *GINCANA BÍBLICA PRÉ-CULTO!* Olá, {nome}! Em 10 min no *Auditório Principal* tem *Esgrima Bíblica e Desafios* valendo chocolates e vouchers da Cantina! 📖🍫",
       "Geral": "📣 *AVISO ESPORTES CRÊ SER 2027!* Olá, {nome}! Confira a programação de {modalidade} ({horario}) em {local}. Vem participar! 🏆"
     },
+    groupLinks: {},
     calledMap: {}
   });
 
@@ -712,6 +713,7 @@
           ...def, ...parsed,
           creds: { ...def.creds, ...(parsed.creds || {}) },
           msgTemplates: { ...def.msgTemplates, ...(parsed.msgTemplates || {}) },
+          groupLinks: { ...(def.groupLinks || {}), ...(parsed.groupLinks || {}) },
           calledMap: parsed.calledMap || {}
         }));
       }
@@ -800,6 +802,7 @@
             ...def, ...stRow.dados,
             creds: { ...def.creds, ...(stRow.dados.creds || {}) },
             msgTemplates: { ...def.msgTemplates, ...(stRow.dados.msgTemplates || {}) },
+            groupLinks: { ...(def.groupLinks || {}), ...(stRow.dados.groupLinks || {}) },
             calledMap: stRow.dados.calledMap || {}
           }));
           saveLocalState();
@@ -1074,11 +1077,18 @@
 
   function formatMegMsg(tplText, p) {
     const modLbl = meg.esp !== "ALL" ? meg.esp : meg.tpl;
-    return String(tplText || "")
+    const gl = (state.groupLinks && state.groupLinks[meg.tpl] ? state.groupLinks[meg.tpl] : "").trim();
+    let txt = String(tplText || "")
       .replace(/\{nome\}/g, p ? p.nome.split(" ")[0] : "irmão(ã)")
       .replace(/\{modalidade\}/g, modLbl)
       .replace(/\{horario\}/g, meg.horario || "em instantes")
       .replace(/\{local\}/g, meg.local || "Quadra / Campo");
+    if (gl) {
+      txt = txt.replace(/\{link_grupo\}/g, gl);
+    } else {
+      txt = txt.replace(/\s*\n?\s*(?:Link do grupo:\s*)?\{link_grupo\}/gi, "");
+    }
+    return txt;
   }
 
   function renderMega() {
@@ -1104,6 +1114,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" data-act="openQr">📲 QR Code do App</button>
+            <button type="button" class="ok" id="btnExportMegCsv">📥 Exportar Contatos (.CSV)</button>
             <button type="button" data-act="clearCalls">🧹 Limpar marcações (${calledCount})</button>
             <button type="button" data-act="cfgCreds">🔑 Usuário/Senha Equipe</button>
             <button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button>
@@ -1182,7 +1193,16 @@
               <input id="megLocal" value="${esc(meg.local)}" placeholder="Ou digite livremente">
             </label>
           </div>
-          <label class="fld">Texto da Chamada (editável · use {nome}, {modalidade}, {horario}, {local})
+          <div class="row" style="margin-bottom:8px;align-items:flex-end">
+            <label class="fld" style="flex:2 1 260px">Link do Grupo WhatsApp para "${esc(meg.tpl)}" ({link_grupo} · opcional)
+              <input type="url" id="megGroupLink" value="${esc((state.groupLinks && state.groupLinks[meg.tpl]) || "")}" placeholder="Cole o link de convite (https://chat.whatsapp.com/...)">
+            </label>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button type="button" id="btnAddLinkTag">➕ Inserir {link_grupo} no texto</button>
+              <button type="button" id="btnSaveGroupLink">💾 Salvar Link</button>
+            </div>
+          </div>
+          <label class="fld">Texto da Chamada (editável · use {nome}, {modalidade}, {horario}, {local}, {link_grupo})
             <textarea id="megTxt" rows="3">${esc(meg.text)}</textarea>
           </label>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
@@ -1535,8 +1555,63 @@
     }
     if (e.target.id === "btnSaveTpl") {
       state.msgTemplates[meg.tpl] = meg.text;
+      const glInp = $("#megGroupLink");
+      if (glInp) {
+        if (!state.groupLinks) state.groupLinks = {};
+        state.groupLinks[meg.tpl] = glInp.value.trim();
+      }
       await saveStateCloud();
-      toast(`Modelo "${meg.tpl}" salvo!`);
+      toast(`Modelo e link de "${meg.tpl}" salvos!`);
+      return;
+    }
+    if (e.target.id === "btnSaveGroupLink") {
+      const glInp = $("#megGroupLink");
+      if (!state.groupLinks) state.groupLinks = {};
+      state.groupLinks[meg.tpl] = glInp ? glInp.value.trim() : "";
+      await saveStateCloud();
+      toast(`Link do grupo "${meg.tpl}" salvo na nuvem!`);
+      return;
+    }
+    if (e.target.id === "btnAddLinkTag") {
+      if (!meg.text.includes("{link_grupo}")) {
+        meg.text = (meg.text || "").trimEnd() + "\n👉 Entre no grupo: {link_grupo}";
+        const ta = $("#megTxt");
+        if (ta) ta.value = meg.text;
+        toast("Marcador {link_grupo} adicionado ao texto!");
+      } else {
+        toast("O texto já possui {link_grupo}.");
+      }
+      return;
+    }
+    if (e.target.id === "btnExportMegCsv") {
+      const list = filteredMegParticipants();
+      if (!list.length) { toast("Nenhum contato filtrado para exportar."); return; }
+      const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const header = ["Name", "Given Name", "Phone 1 - Type", "Phone 1 - Value", "Group Membership", "Modalidades", "Idade", "Sexo", "Estado Civil", "Origem Telefone"];
+      const rows = list.map(p => [
+        p.nome + " (Retiro 27)",
+        p.nome.split(" ")[0],
+        "Mobile",
+        p.telRaw || ("+" + p.wa),
+        "Retiro 2027 - Esportes",
+        p.esportes.join("; "),
+        p.idade != null ? p.idade : "",
+        p.sexo || "",
+        p.estCivil || "",
+        p.telOrig || ""
+      ]);
+      const csv = "\uFEFF" + [header, ...rows].map(r => r.map(q).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = (meg.esp !== "ALL" ? meg.esp : meg.age || "todos").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.href = url;
+      a.download = `contatos-esportes-${slug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast(`${list.length} contato(s) exportado(s) em CSV!`);
       return;
     }
     if (e.target.id === "btnLimparCache") {
@@ -1669,6 +1744,10 @@
       if (sel) sel.value = [...sel.options].some(o => o.value === meg.local && o.value !== "__custom__") ? meg.local : "__custom__";
     }
     if (e.target.id === "megTxt") meg.text = e.target.value;
+    if (e.target.id === "megGroupLink") {
+      if (!state.groupLinks) state.groupLinks = {};
+      state.groupLinks[meg.tpl] = e.target.value;
+    }
   });
 
   $("#modalOv").addEventListener("click", e => { if (e.target === $("#modalOv")) closeModal(); });

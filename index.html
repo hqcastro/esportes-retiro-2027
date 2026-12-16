@@ -490,6 +490,7 @@
       <div class="mu">Entre na comunidade oficial do WhatsApp para receber avisos, links e chamadas das equipes.</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button type="button" data-act="openGuiaPub" title="Ver guia rápido, filtros e regras da Comunidade">📖 Como Funciona</button>
       <button type="button" id="btnMyProfile" data-act="openMyProfile" title="Filtrar chamadas ao vivo para o seu perfil">🎯 Meus Avisos: Todos</button>
       <a class="bt ok" id="btnJoinComm" href="https://chat.whatsapp.com/EcQDlec3peK608acMrwWus?s=cl&p=a&iam=2" target="_blank" rel="noopener">💬 Entrar na Comunidade</a>
     </div>
@@ -511,7 +512,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v15</b> (16/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v16</b> (16/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -529,7 +530,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v15";
+  const APP_VER = "v16";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -1426,7 +1427,7 @@
             <h2>📅 Programação Geral de Esportes &amp; Gincanas</h2>
             <div class="mu">Grade dinâmica do Retiro CRÊ SER 2027 · Acompanhe os horários e chamadas ao vivo.</div>
           </div>
-          ${isTeam ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-act="newProg">＋ Nova Atividade</button><button type="button" data-act="exitTeam">✕ Fechar Edição</button></div>` : ""}
+          ${isTeam ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-act="openRoteiros">📖 Roteiros &amp; Filtros</button><button type="button" class="pri" data-act="newProg">＋ Nova Atividade</button><button type="button" data-act="exitTeam">✕ Fechar Edição</button></div>` : ""}
         </div>
 
         <div class="pills">
@@ -1623,6 +1624,7 @@
             <div class="mu">Filtre por faixa etária, modalidade escolhida na inscrição ou perfil e dispare chamadas editáveis em 1 clique.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="pri" data-act="openRoteiros">📖 Roteiros &amp; Filtros</button>
             <button type="button" data-act="openQr">📲 QR Code do App</button>
             <button type="button" class="ok" id="btnExportMegCsv">📥 Exportar Contatos (.CSV)</button>
             <button type="button" data-act="clearCalls">🧹 Limpar marcações (${calledCount})</button>
@@ -1863,6 +1865,121 @@
       toast("QR Code baixado! Anexe no WhatsApp ou envie o link.");
     };
   }
+
+  function showRoteirosModal(initialTab) {
+    let rTab = initialTab || (isTeam ? "equipe" : "participante");
+    const renderBody = () => {
+      const tabs = isTeam
+        ? [
+            { k: "equipe", lbl: "📣 Equipe: Envio & Filtros" },
+            { k: "comunidade", lbl: "💬 Comunidade WhatsApp" },
+            { k: "participante", lbl: "👥 Guia Participante & Placa A4" }
+          ]
+        : [
+            { k: "participante", lbl: "👥 Como Funciona (Participante)" },
+            { k: "comunidade", lbl: "💬 Comunidade & Filtros" }
+          ];
+      if (!tabs.some(t => t.k === rTab)) rTab = tabs[0].k;
+
+      let content = "";
+      if (rTab === "equipe") {
+        content = `
+          <div class="card" style="background:var(--soft);margin-bottom:10px">
+            <h4 style="margin:0 0 6px;color:var(--ac)">1. Os 3 Canais de Envio (Custo Zero)</h4>
+            <div style="font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px">
+              <div><b>📡 Canal 1 — Chamada ao Vivo no App (Realtime):</b> dispare pelo <i>Megafone Digital</i> ou direto pelo botão <b>📡 Chamar ao Vivo</b> em cada card da <i>Programação</i> (que já preenche título, horário, local e muda o status para <i>Chamando agora</i>). Quem estiver com o app aberto recebe banner pulsante, modal, som e vibração; as últimas 15 chamadas ficam no <b>📜 Histórico</b>. Use <b>🛑 Encerrar Aviso</b> quando o jogo iniciar.</div>
+              <div><b>💬 Canal 2 — Comunidade WhatsApp:</b> clique em <b>📋 Copiar Chamada para Grupos WhatsApp</b> e cole no canal <b>★ AVISOS</b> (e no subgrupo da modalidade, se houver).</div>
+              <div><b>📲 Canal 3 — Megafone Individual (wa.me) + .CSV:</b> use para repescagem pós-inscrição ou chamar quem faltou no campo/mesa. O botão marca <b>✓ Chamado</b> automaticamente para evitar duplicidade.</div>
+            </div>
+          </div>
+          <div class="card" style="background:var(--soft);margin-bottom:10px">
+            <h4 style="margin:0 0 6px;color:var(--ac)">2. Comportamento dos Filtros (Megafone × Meus Avisos)</h4>
+            <div style="font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px">
+              <div><b>🎯 Na Equipe (Megafone Digital):</b> os filtros de <i>Faixa Etária</i>, <i>Modalidade</i>, <i>Sexo</i> e <i>Estado Civil</i> filtram a lista de contatos individuais (<code>wa.me</code> e <code>.CSV</code>) <b>e</b> gravam o público-alvo real da <b>Chamada ao Vivo</b>.</div>
+              <div><b>📱 No Participante (🎯 Meus Avisos):</b> quem deixa em <b>Todos</b> recebe todas as chamadas. Quem configura seu perfil/modalidades recebe banner ativo, modal, som e vibração <b>somente</b> das chamadas compatíveis com seu perfil <i>(chamadas de outros públicos continuam acessíveis no 📜 Histórico com a tag "Outro público")</i>.</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg)">
+            <div>
+              <b style="font-size:13px">📄 Roteiro Completo da Equipe (PDF · 2 págs · IDV)</b>
+              <div class="mu">Inclui checklist de 4 momentos, regras de grupos e grade oficial de locais e premiações.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <a class="bt pri" href="./roteiro_equipe_esportes.pdf" target="_blank" rel="noopener">👁️ Abrir PDF</a>
+              <a class="bt" href="./roteiro_equipe_esportes.pdf" download="roteiro_megafone_comunidade_esportes_retiro_2027_idv-v3.pdf">⬇️ Baixar</a>
+            </div>
+          </div>
+        `;
+      } else if (rTab === "comunidade") {
+        content = `
+          <div class="card" style="background:var(--soft);margin-bottom:10px">
+            <h4 style="margin:0 0 6px;color:var(--ac)">💬 Papel de Cada Grupo na Comunidade Retiro Espiritual 2027 IBCT</h4>
+            <div style="font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:8px">
+              <div><b>★ AVISOS (Fixado no topo · Somente Admins):</b> canal oficial de mão única. Todo participante que entra na Comunidade já recebe as mensagens daqui. <b>Regra de ouro:</b> poste aqui primeiro (chamadas de jogos, horários, locais e Podium).</div>
+              <div><b>• GERAL (Grupo padrão):</b> onde todos caem automaticamente ao entrar pelo link. Serve para acolhimento e dúvidas rápidas — nunca dependa apenas do Geral para avisos urgentes.</div>
+              <div><b>+ Outros Grupos (Criados sob demanda):</b> subgrupos criados pelo botão <i>Adicionar grupo</i> na Comunidade (ex.: Futebol, Vôlei, Dominó, LIGA, CROSS) para formar times e combinar chaves sem poluir o canal de Avisos.</div>
+            </div>
+          </div>
+          ${isTeam ? `
+          <div class="card" style="background:var(--soft);margin-bottom:10px">
+            <h4 style="margin:0 0 6px;color:var(--ac)">🔗 Troca Rápida de Links (sem mexer no código)</h4>
+            <div style="font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px">
+              <div><b>Botão principal do topo (<code>{link_comunidade}</code>):</b> em <i>Megafone Digital → Link Oficial da Comunidade WhatsApp</i>, cole o novo link (ex.: de um subgrupo específico) e toque em <b>💾 Salvar Comunidade</b>.</div>
+              <div><b>Link por modalidade (<code>{link_grupo}</code>):</b> selecione o modelo de mensagem, cole o link do subgrupo no campo <i>Link do Grupo WhatsApp</i>, clique em <b>💾 Salvar Link</b> e use <b>➕ Inserir {link_grupo} no texto</b>.</div>
+            </div>
+          </div>` : `
+          <div class="card" style="background:var(--soft);margin-bottom:10px">
+            <h4 style="margin:0 0 6px;color:var(--ac)">🎯 Como Funcionam os Filtros (Meus Avisos)</h4>
+            <div style="font-size:13px;line-height:1.5">
+              Toque em <b>🎯 Meus Avisos</b> na barra do topo para marcar sua faixa etária, sexo, estado civil e as modalidades em que você vai jogar. Assim, seu celular só vibra e abre aviso na tela para as chamadas que interessam a você (as demais ficam guardadas no <b>📜 Histórico</b>).
+            </div>
+          </div>`}
+        `;
+      } else {
+        content = `
+          <div class="card" style="background:var(--soft);margin-bottom:10px">
+            <h4 style="margin:0 0 6px;color:var(--ac)">✅ O que o Participante Precisa Fazer (4 Passos)</h4>
+            <div style="font-size:13px;line-height:1.55;display:flex;flex-direction:column;gap:6px">
+              <div><b>1. Entrar na Comunidade WhatsApp:</b> toque em <b>💬 Entrar na Comunidade</b> no topo do app e acompanhe principalmente o canal <b>★ AVISOS</b> (fixado no topo).</div>
+              <div><b>2. Configurar 🎯 Meus Avisos:</b> escolha seu perfil e suas modalidades no topo para receber apenas as chamadas ao vivo dos seus jogos. Use <b>🔔 Testar Som &amp; Vibração</b> para garantir o alerta.</div>
+              <div><b>3. Instalar o App na tela inicial:</b> toque em <b>Instalar App</b> (ou "Adicionar à tela de início" no navegador) para consultar horários e pódio mesmo com sinal fraco no sítio.</div>
+              <div><b>4. Conferir os 4 Locais Oficiais:</b> <i>Campo de Futebol e espaço gramado ao lado</i> · <i>Espaço da Cantina</i> (Dominó) · <i>Espaço atrás do Check-in</i> (Ping-pong 13h45 e Totó 15h00 na segunda) · <i>Auditório Principal</i> (Gincanas pré-culto 19h15 e Podium na terça 10h30).</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg)">
+            <div>
+              <b style="font-size:13px">📄 Placa A4 Oficial de Esportes &amp; QR Code (PDF · IDV)</b>
+              <div class="mu">Guia visual resumido para afixar nos 4 locais oficiais do sítio.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <a class="bt pri" href="./placa_a4_esportes.pdf" target="_blank" rel="noopener">👁️ Abrir Placa A4</a>
+              <a class="bt" href="./placa_a4_esportes.pdf" download="placa_a4_esportes_retiro_2027_idv-v3.pdf">⬇️ Baixar</a>
+            </div>
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="md-hdr">
+          <h3>📖 Roteiros, Procedimentos &amp; Filtros</h3>
+          <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
+        </div>
+        <div class="pills" style="margin-bottom:10px">
+          ${tabs.map(t => `<button type="button" class="pill ${rTab === t.k ? "on" : ""}" data-rtab="${t.k}">${t.lbl}</button>`).join("")}
+        </div>
+        <div style="max-height:60vh;overflow:auto">${content}</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          ${String(state.communityLink || "").trim() ? `<a class="bt ok" href="${esc(state.communityLink)}" target="_blank" rel="noopener">💬 Abrir Comunidade</a>` : ""}
+          <button type="button" class="pri" onclick="document.getElementById('modalOv').classList.remove('show')">Fechar</button>
+        </div>
+      `);
+      document.querySelectorAll("[data-rtab]").forEach(btn => {
+        btn.onclick = () => { rTab = btn.dataset.rtab; renderBody(); };
+      });
+    };
+    renderBody();
+  }
+
 
   function showLoginModal() {
     openModal(`
@@ -2231,6 +2348,8 @@
     const act = actBtn.dataset.act, id = actBtn.dataset.id;
 
     if (act === "openQr") { showQrModal(); return; }
+    else if (act === "openRoteiros") { showRoteirosModal("equipe"); return; }
+    else if (act === "openGuiaPub") { showRoteirosModal("participante"); return; }
     else if (act === "openLiveHist") { showLiveHistoryModal(); return; }
     else if (act === "openMyProfile") { showMyProfileModal(); return; }
     else if (act === "quickLiveProg") { showQuickLiveProgModal(state.prog.find(x => x.id === id)); return; }

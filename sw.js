@@ -1,11 +1,13 @@
-const CACHE_NAME = "esportes-retiro-v15-2026-12-16";
+const CACHE_NAME = "esportes-retiro-v16-2026-12-16";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
-  "./qrcode-esportes.png"
+  "./qrcode-esportes.png",
+  "./roteiro_equipe_esportes.pdf",
+  "./placa_a4_esportes.pdf"
 ];
 const BIBLIOTECAS_EXTERNAS = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"

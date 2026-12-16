@@ -148,14 +148,23 @@
       box-shadow: var(--sh);
       max-width: 100%;
     }
+    @keyframes liveSlideIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes liveGlow {
+      0%, 100% { box-shadow: 0 6px 22px rgba(212, 81, 26, 0.24), 0 0 0 0 rgba(212, 81, 26, 0.35); }
+      50% { box-shadow: 0 10px 28px rgba(212, 81, 26, 0.40), 0 0 0 6px rgba(212, 81, 26, 0.08); }
+    }
     .live-banner {
       margin: 12px 0 0;
-      background: linear-gradient(135deg, rgba(212, 81, 26, 0.12), rgba(245, 158, 11, 0.14));
-      border: 2px solid var(--ac2);
+      background: linear-gradient(135deg, rgba(212, 81, 26, 0.18), rgba(245, 158, 11, 0.22));
+      border: 2.5px solid var(--ac2);
+      border-left: 7px solid var(--ac);
       border-radius: 16px;
-      padding: 12px 14px;
-      box-shadow: var(--sh);
+      padding: 14px 16px;
       max-width: 100%;
+      animation: liveSlideIn .35s ease, liveGlow 2.2s infinite ease-in-out;
     }
     .live-banner-top {
       display: flex;
@@ -480,7 +489,8 @@
       <strong>💬 Comunidade Retiro Espiritual 2027 IBCT</strong>
       <div class="mu">Entre na comunidade oficial do WhatsApp para receber avisos, links e chamadas das equipes.</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button type="button" id="btnMyProfile" data-act="openMyProfile" title="Filtrar chamadas ao vivo para o seu perfil">🎯 Meus Avisos: Todos</button>
       <a class="bt ok" id="btnJoinComm" href="https://chat.whatsapp.com/EcQDlec3peK608acMrwWus?s=cl&p=a&iam=2" target="_blank" rel="noopener">💬 Entrar na Comunidade</a>
     </div>
   </div>
@@ -501,7 +511,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v13</b> (15/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v14</b> (16/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -519,7 +529,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v13";
+  const APP_VER = "v14";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -531,6 +541,7 @@
   const STATE_DOC_ID = "esp-state";
   const DEFAULT_COMM_LINK = "https://chat.whatsapp.com/EcQDlec3peK608acMrwWus?s=cl&p=a&iam=2";
   const DISMISS_ALERT_KEY = "esp_retiro_dismiss_alert_v1";
+  const PROFILE_KEY = "esp_retiro_my_profile_v1";
   const TAB_SENDER_ID = "tab_" + Math.random().toString(36).slice(2, 10);
 
   const DAYS = [
@@ -621,6 +632,7 @@
     },
     communityLink: DEFAULT_COMM_LINK,
     liveAlerts: [],
+    liveClearedAt: 0,
     groupLinks: {},
     calledMap: {}
   });
@@ -982,27 +994,179 @@
     } catch (_) { return ""; }
   }
 
+  let sharedAudioCtx = null;
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new AC();
+      if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+      return sharedAudioCtx;
+    } catch (_) { return null; }
+  }
+  ["pointerdown", "keydown", "touchstart"].forEach(ev => {
+    window.addEventListener(ev, () => unlockAudio(), { once: true, passive: true });
+  });
+
   function playLiveChime() {
     try {
-      if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
+      if (navigator.vibrate) navigator.vibrate([260, 90, 260, 90, 420]);
+      const ctx = unlockAudio();
+      if (!ctx) return;
       const now = ctx.currentTime;
-      [[660, 0, 0.14], [880, 0.16, 0.22]].forEach(([freq, start, dur]) => {
+      const notes = [
+        [523.25, 0.00, 0.13, "triangle", 0.24],
+        [659.25, 0.14, 0.13, "triangle", 0.26],
+        [783.99, 0.28, 0.14, "triangle", 0.28],
+        [1046.50, 0.43, 0.28, "triangle", 0.30],
+        [1046.50, 0.76, 0.34, "sine", 0.26]
+      ];
+      notes.forEach(([freq, start, dur, type, vol]) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
+        osc.type = type;
         osc.frequency.setValueAtTime(freq, now + start);
         gain.gain.setValueAtTime(0.001, now + start);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now + start);
-        osc.stop(now + start + dur + 0.02);
+        osc.stop(now + start + dur + 0.03);
       });
     } catch (_) {}
+  }
+
+  function loadMyProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          enabled: !!p.enabled,
+          age: p.age || "all",
+          esp: Array.isArray(p.esp) ? p.esp : [],
+          sexo: p.sexo || "",
+          ec: p.ec || ""
+        };
+      }
+    } catch (_) {}
+    return { enabled: false, age: "all", esp: [], sexo: "", ec: "" };
+  }
+
+  function saveMyProfile(prof) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(prof)); } catch (_) {}
+  }
+
+  function matchesMyProfile(al) {
+    if (!al || !al.target) return true;
+    const prof = loadMyProfile();
+    if (!prof.enabled) return true;
+    const t = al.target;
+    if (t.age && t.age !== "all" && prof.age && prof.age !== "all" && t.age !== prof.age) return false;
+    if (t.esp && t.esp !== "ALL" && Array.isArray(prof.esp) && prof.esp.length > 0 && !prof.esp.includes(t.esp)) return false;
+    if (t.sexo && prof.sexo && t.sexo !== prof.sexo) return false;
+    if (t.ec && prof.ec && t.ec !== prof.ec) return false;
+    return true;
+  }
+
+  function updateMyProfileBtn() {
+    const btn = $("#btnMyProfile");
+    if (!btn) return;
+    const prof = loadMyProfile();
+    if (!prof.enabled) {
+      btn.textContent = "🎯 Meus Avisos: Todos";
+      btn.classList.remove("pri");
+      return;
+    }
+    const parts = [];
+    if (prof.age && prof.age !== "all") {
+      const g = AGE_GROUPS.find(x => x.k === prof.age);
+      if (g) parts.push(g.lbl.replace(/^[^ ]+ /, "").split(" (")[0]);
+    }
+    if (prof.esp && prof.esp.length) parts.push(prof.esp.length + " mod.");
+    if (prof.sexo) parts.push(prof.sexo === "M" ? "Masc." : "Fem.");
+    if (prof.ec) parts.push(prof.ec === "CASADO" ? "Casados" : "Solteiros");
+    btn.textContent = "🎯 Meus Avisos: " + (parts.length ? parts.join(" · ") : "Personalizado");
+    btn.classList.add("pri");
+  }
+
+  function showMyProfileModal() {
+    const prof = loadMyProfile();
+    openModal(`
+      <div class="md-hdr">
+        <h3>🎯 Meu Perfil de Avisos ao Vivo</h3>
+        <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
+      </div>
+      <p class="mu" style="margin-top:0">Configure para receber alertas com som e modal apenas das modalidades e grupos em que você participa (ou deixe desmarcado para receber todos).</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;padding:8px 10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--soft)">
+          <input type="checkbox" id="mpEnabled" ${prof.enabled ? "checked" : ""} style="width:auto">
+          Ativar filtro personalizado (só abrir alerta para o meu perfil)
+        </label>
+        <div class="row">
+          <label class="fld">Faixa Etária
+            <select id="mpAge">
+              ${AGE_GROUPS.map(g => `<option value="${g.k}" ${prof.age === g.k ? "selected" : ""}>${g.lbl}</option>`).join("")}
+            </select>
+          </label>
+          <label class="fld">Sexo
+            <select id="mpSexo">
+              <option value="" ${prof.sexo === "" ? "selected" : ""}>Todos</option>
+              <option value="M" ${prof.sexo === "M" ? "selected" : ""}>Masculino</option>
+              <option value="F" ${prof.sexo === "F" ? "selected" : ""}>Feminino</option>
+            </select>
+          </label>
+          <label class="fld">Estado Civil
+            <select id="mpEc">
+              <option value="" ${prof.ec === "" ? "selected" : ""}>Todos</option>
+              <option value="CASADO" ${prof.ec === "CASADO" ? "selected" : ""}>Casado(a)</option>
+              <option value="SOLTEIRO" ${prof.ec === "SOLTEIRO" ? "selected" : ""}>Solteiro(a)</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--mu);margin-bottom:6px">Modalidades que participo (deixe vazio para todas):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${REG_MODALIDADES.map(sp => `
+              <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--bd);border-radius:999px;font-size:12px;cursor:pointer;background:var(--bg)">
+                <input type="checkbox" class="mp-esp" value="${esc(sp)}" ${prof.esp.includes(sp) ? "checked" : ""} style="width:auto">
+                ${esc(sp)}
+              </label>
+            `).join("")}
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;justify-content:space-between">
+          <button type="button" id="btnTestChime">🔔 Testar Som &amp; Vibração</button>
+          <div style="display:flex;gap:8px">
+            <button type="button" id="btnResetProfile">Receber Todos</button>
+            <button type="button" class="pri" id="btnSaveProfile">💾 Salvar Perfil</button>
+          </div>
+        </div>
+      </div>
+    `);
+    $("#btnTestChime").onclick = () => { playLiveChime(); toast("🔔 Som e vibração testados!"); };
+    $("#btnResetProfile").onclick = () => {
+      saveMyProfile({ enabled: false, age: "all", esp: [], sexo: "", ec: "" });
+      updateMyProfileBtn();
+      renderLiveBanner();
+      closeModal();
+      toast("Você receberá todos os avisos ao vivo.");
+    };
+    $("#btnSaveProfile").onclick = () => {
+      const next = {
+        enabled: !!$("#mpEnabled").checked,
+        age: $("#mpAge").value,
+        esp: [...document.querySelectorAll(".mp-esp:checked")].map(c => c.value),
+        sexo: $("#mpSexo").value,
+        ec: $("#mpEc").value
+      };
+      saveMyProfile(next);
+      updateMyProfileBtn();
+      renderLiveBanner();
+      closeModal();
+      toast(next.enabled ? "🎯 Filtro de avisos salvo!" : "Você receberá todos os avisos ao vivo.");
+    };
   }
 
   function renderCommBar() {
@@ -1010,6 +1174,7 @@
     const btn = $("#btnJoinComm");
     if (!bar || !btn) return;
     const url = String(state.communityLink || "").trim();
+    updateMyProfileBtn();
     if (!url) {
       bar.style.display = "none";
       return;
@@ -1022,31 +1187,35 @@
     const box = $("#liveBanner");
     if (!box) return;
     const alerts = Array.isArray(state.liveAlerts) ? state.liveAlerts : [];
-    const latest = alerts[0];
+    const clearedAt = Number(state.liveClearedAt || 0);
+    const eligible = alerts.filter(a => Number(a.ts || 0) > clearedAt && (isTeam || matchesMyProfile(a)));
+    const latest = eligible[0];
     if (!latest) {
       box.style.display = "none";
       return;
     }
     const dismissed = localStorage.getItem(DISMISS_ALERT_KEY);
-    if (dismissed === latest.id) {
+    if (dismissed === latest.id && !isTeam) {
       box.style.display = "none";
       return;
     }
+    const commUrl = String(state.communityLink || "").trim();
     box.style.display = "block";
     box.innerHTML = `
       <div class="live-banner-top">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-          <span class="live-pill">📣 CHAMADA AO VIVO</span>
+          <span class="live-pill">🔴 AO VIVO AGORA</span>
           <span class="st st-soon">🎯 ${esc(latest.targetLbl || "Todos")}</span>
           <span class="mu">🕒 ${esc(fmtAlertTime(latest.ts))}</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${commUrl ? `<a class="bt ok" href="${esc(commUrl)}" target="_blank" rel="noopener" style="padding:4px 9px;font-size:11.5px">💬 Comunidade</a>` : ""}
           <button type="button" data-act="openLiveHist" style="padding:4px 9px;font-size:11.5px">📜 Histórico (${alerts.length})</button>
-          <button type="button" data-act="dismissLive" data-id="${esc(latest.id)}" style="padding:4px 9px;font-size:11.5px">✕ Ocultar</button>
+          ${isTeam ? `<button type="button" class="dng" data-act="clearLiveBanner" style="padding:4px 9px;font-size:11.5px">🛑 Encerrar Aviso</button>` : `<button type="button" data-act="dismissLive" data-id="${esc(latest.id)}" style="padding:4px 9px;font-size:11.5px">✕ Ocultar</button>`}
         </div>
       </div>
-      <div style="font-weight:800;font-size:15px;color:var(--ac);margin-bottom:2px">${esc(latest.title || "Aviso da Equipe de Esportes")}</div>
-      <div style="font-size:13.5px;white-space:pre-line">${esc(latest.msg || "")}</div>
+      <div style="font-weight:900;font-size:16.5px;color:var(--ac);margin-bottom:3px">${esc(latest.title || "Aviso da Equipe de Esportes")}</div>
+      <div style="font-size:14px;line-height:1.45;white-space:pre-line">${esc(latest.msg || "")}</div>
     `;
   }
 
@@ -1059,13 +1228,13 @@
         <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
-        <span class="live-pill">⚡ AGORA</span>
+        <span class="live-pill">🔴 AO VIVO</span>
         <span class="st st-soon">🎯 ${esc(al.targetLbl || "Todos")}</span>
         <span class="mu">🕒 ${esc(fmtAlertTime(al.ts))}</span>
       </div>
-      <div class="card" style="background:var(--soft);margin-bottom:12px">
-        <div style="font-weight:800;font-size:16px;color:var(--ac);margin-bottom:4px">${esc(al.title || "Aviso da Equipe")}</div>
-        <div style="font-size:14px;white-space:pre-line">${esc(al.msg || "")}</div>
+      <div class="card" style="background:linear-gradient(135deg, rgba(212,81,26,0.10), rgba(245,158,11,0.12));border:2px solid var(--ac2);margin-bottom:12px">
+        <div style="font-weight:900;font-size:17px;color:var(--ac);margin-bottom:4px">${esc(al.title || "Aviso da Equipe")}</div>
+        <div style="font-size:14.5px;white-space:pre-line">${esc(al.msg || "")}</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
         ${commUrl ? `<a class="bt ok" href="${esc(commUrl)}" target="_blank" rel="noopener">💬 Comunidade WhatsApp</a>` : ""}
@@ -1082,17 +1251,23 @@
         <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
       </div>
       <div style="max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:8px">
-        ${alerts.length ? alerts.map(a => `
-          <div style="border:1.5px solid var(--bd);border-left:4px solid var(--ac2);border-radius:12px;padding:10px;background:var(--bg)">
+        ${alerts.length ? alerts.map(a => {
+          const mine = isTeam || matchesMyProfile(a);
+          return `
+          <div style="border:1.5px solid var(--bd);border-left:4px solid ${mine ? "var(--ac2)" : "var(--mu)"};border-radius:12px;padding:10px;background:var(--bg);${mine ? "" : "opacity:0.72"}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
-              <span class="st st-soon">🎯 ${esc(a.targetLbl || "Todos")}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <span class="st st-soon">🎯 ${esc(a.targetLbl || "Todos")}</span>
+                ${!mine ? `<span class="st" style="background:var(--soft);color:var(--mu)">Outro público</span>` : ""}
+              </div>
               <span class="mu">🕒 ${esc(fmtAlertTime(a.ts))}</span>
             </div>
             <div style="font-weight:800;font-size:14px;color:var(--ac)">${esc(a.title || "Aviso")}</div>
             <div style="font-size:13px;white-space:pre-line;margin-top:2px">${esc(a.msg || "")}</div>
             ${isTeam ? `<div style="margin-top:6px"><button type="button" class="dng" data-act="delLiveItem" data-id="${esc(a.id)}" style="padding:3px 8px;font-size:11.5px">🗑️ Remover</button></div>` : ""}
           </div>
-        `).join("") : '<div class="mu">Nenhuma chamada ao vivo enviada ainda.</div>'}
+        `;
+        }).join("") : '<div class="mu">Nenhuma chamada ao vivo enviada ainda.</div>'}
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px">
         ${isTeam && alerts.length ? `<button type="button" class="dng" data-act="clearLiveHist">🧹 Limpar Histórico</button>` : ""}
@@ -1101,16 +1276,108 @@
     `);
   }
 
-  function getMegTargetLabel() {
+  function getMegTargetObj() {
+    return { age: meg.age, esp: meg.esp, sexo: meg.sexo, ec: meg.ec };
+  }
+
+  function formatTargetLabel(t) {
+    if (!t) return "Todos os participantes";
     const parts = [];
-    const gObj = AGE_GROUPS.find(g => g.k === meg.age);
-    if (gObj && meg.age !== "all") parts.push(gObj.lbl.replace(/^[^ ]+ /, ""));
-    if (meg.esp !== "ALL") parts.push(meg.esp);
-    if (meg.sexo === "M") parts.push("Masculino");
-    if (meg.sexo === "F") parts.push("Feminino");
-    if (meg.ec === "CASADO") parts.push("Casados(as)");
-    if (meg.ec === "SOLTEIRO") parts.push("Solteiros(as)");
+    const gObj = AGE_GROUPS.find(g => g.k === t.age);
+    if (gObj && t.age !== "all") parts.push(gObj.lbl.replace(/^[^ ]+ /, ""));
+    if (t.esp && t.esp !== "ALL") parts.push(t.esp);
+    if (t.sexo === "M") parts.push("Masculino");
+    if (t.sexo === "F") parts.push("Feminino");
+    if (t.ec === "CASADO") parts.push("Casados(as)");
+    if (t.ec === "SOLTEIRO") parts.push("Solteiros(as)");
     return parts.length ? parts.join(" · ") : "Todos os participantes";
+  }
+
+  function getMegTargetLabel() {
+    return formatTargetLabel(getMegTargetObj());
+  }
+
+  function inferTargetFromProg(p) {
+    const tit = String(p?.titulo || "").toLowerCase();
+    const target = { age: "all", esp: "ALL", sexo: "", ec: "" };
+    for (const sp of REG_MODALIDADES) {
+      if (tit.includes(sp.toLowerCase())) { target.esp = sp; break; }
+    }
+    if (target.esp === "ALL") {
+      if (tit.includes("golzinho")) target.esp = "Golzinho Infantil";
+      else if (tit.includes("totó") || tit.includes("toto")) target.esp = "Totó";
+      else if (tit.includes("dominó") || tit.includes("domino")) target.esp = "Dominó";
+      else if (tit.includes("ping-pong") || tit.includes("ping pong")) target.esp = "Ping-pong";
+      else if (tit.includes("gincana")) target.esp = "Gincanas Bíblicas";
+    }
+    if (tit.includes("masculino")) target.sexo = "M";
+    else if (tit.includes("feminino")) target.sexo = "F";
+    if (tit.includes("infantil") || tit.includes("cross")) target.age = "criancas";
+    return target;
+  }
+
+  function showQuickLiveProgModal(p) {
+    if (!p) return;
+    const t = inferTargetFromProg(p);
+    const defTitle = `📣 ${p.titulo}`;
+    const defMsg = `Vai começar às ${p.hora} no local: ${p.local}!${p.obs ? " " + p.obs : " Chegue junto!"}`;
+    openModal(`
+      <div class="md-hdr">
+        <h3>📡 Chamada ao Vivo — Atividade</h3>
+        <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <span class="st st-live">🎯 Público-alvo: ${esc(formatTargetLabel(t))}</span>
+        </div>
+        <label class="fld">Título do Aviso<input id="qlTitle" value="${esc(defTitle)}"></label>
+        <label class="fld">Mensagem<textarea id="qlMsg" rows="3">${esc(defMsg)}</textarea></label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer">
+          <input type="checkbox" id="qlSetLive" checked style="width:auto">
+          📣 Atualizar status desta atividade para "Chamando agora"
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer">
+          <input type="checkbox" id="qlChime" checked style="width:auto">
+          🔔 Tocar alerta sonoro + vibração forte nos celulares
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+          <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">Cancelar</button>
+          <button type="button" class="pri" id="btnSendQuickLive">📡 Disparar Agora</button>
+        </div>
+      </div>
+    `);
+    $("#btnSendQuickLive").onclick = async () => {
+      const title = $("#qlTitle").value.trim() || defTitle;
+      const msg = $("#qlMsg").value.trim();
+      const setLive = !!$("#qlSetLive").checked;
+      const chime = !!$("#qlChime").checked;
+      if (!msg) return toast("Digite a mensagem.");
+      if (setLive) {
+        state.prog = state.prog.map(x => x.id === p.id ? { ...x, status: "live" } : x);
+      }
+      const alertObj = {
+        id: uid("live_"),
+        title,
+        msg,
+        chime,
+        target: t,
+        targetLbl: formatTargetLabel(t),
+        ts: Date.now(),
+        senderTab: TAB_SENDER_ID
+      };
+      if (!Array.isArray(state.liveAlerts)) state.liveAlerts = [];
+      state.liveAlerts = [alertObj, ...state.liveAlerts].slice(0, 15);
+      localStorage.removeItem(DISMISS_ALERT_KEY);
+      closeModal();
+      render();
+      if (rtChannel) {
+        try {
+          await rtChannel.send({ type: "broadcast", event: "live_call", payload: alertObj });
+        } catch (_) {}
+      }
+      await saveStateCloud();
+      toast("📡 Chamada ao Vivo disparada!");
+    };
   }
 
   function setupRealtime() {
@@ -1125,18 +1392,23 @@
             state.liveAlerts = [payload, ...state.liveAlerts].slice(0, 15);
             saveLocalState();
           }
-          localStorage.removeItem(DISMISS_ALERT_KEY);
+          const forMe = isTeam || matchesMyProfile(payload);
+          if (forMe) localStorage.removeItem(DISMISS_ALERT_KEY);
           render();
-          if (payload.senderTab !== TAB_SENDER_ID) {
+          if (payload.senderTab !== TAB_SENDER_ID && forMe) {
             if (payload.chime !== false) playLiveChime();
             showLiveAlertModal(payload);
           }
         })
+        .on("broadcast", { event: "clear_banner" }, ({ payload }) => {
+          if (payload && payload.ts) {
+            state.liveClearedAt = Number(payload.ts);
+            saveLocalState();
+            renderLiveBanner();
+          }
+        })
         .on("postgres_changes", { event: "*", schema: "public", table: "config", filter: "id=eq." + STATE_DOC_ID }, () => {
           syncAll();
-  setupRealtime();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncAll(); });
-  window.addEventListener("online", () => syncAll());
         })
         .subscribe();
     } catch (_) {}
@@ -1155,43 +1427,6 @@
             <div class="mu">Grade dinâmica do Retiro CRÊ SER 2027 · Acompanhe os horários e chamadas ao vivo.</div>
           </div>
           ${isTeam ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-act="newProg">＋ Nova Atividade</button><button type="button" data-act="exitTeam">✕ Fechar Edição</button></div>` : ""}
-        </div>
-        <div class="card" style="background:linear-gradient(135deg, rgba(212,81,26,0.08), rgba(245,158,11,0.08));border-color:var(--ac2);margin-bottom:14px">
-          <div class="sec-hdr" style="margin-bottom:8px">
-            <div>
-              <h3 style="margin:0;font-size:15.5px;color:var(--ac)">📡 Chamada ao Vivo no App (Tempo Real)</h3>
-              <div class="mu">Envia um alerta instantâneo na tela de todos que estão com o app aberto (100% gratuito).</div>
-            </div>
-            <button type="button" data-act="openLiveHist" style="padding:5px 10px;font-size:12px">📜 Histórico (${(state.liveAlerts || []).length})</button>
-          </div>
-          <div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-            <span class="st st-live">🎯 Público-alvo dos filtros: ${esc(getMegTargetLabel())}</span>
-          </div>
-          <div class="row" style="margin-bottom:8px">
-            <label class="fld" style="flex:1 1 220px">Título do Aviso
-              <input id="liveTitleInput" value="${esc(liveDraft.title)}" placeholder="Ex.: Chamada para Jogo!">
-            </label>
-          </div>
-          <label class="fld" style="margin-bottom:8px">Mensagem da Chamada ao Vivo
-            <textarea id="liveMsgInput" rows="2" placeholder="Ex.: Vai começar o Futebol Masculino no Campo! Cheguem junto!">${esc(liveDraft.msg)}</textarea>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:10px;cursor:pointer">
-            <input type="checkbox" id="liveChimeChk" ${liveDraft.chime ? "checked" : ""} style="width:auto">
-            🔔 Tocar alerta sonoro e abrir aviso na tela dos participantes
-          </label>
-          <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button type="button" class="pri" id="btnSendLiveCall">📡 Disparar Chamada ao Vivo Agora</button>
-            <button type="button" id="btnPullMegToLive">📋 Puxar texto do modelo abaixo</button>
-          </div>
-        </div>
-
-        <div class="card" style="background:var(--soft);margin-bottom:14px">
-          <div class="row" style="align-items:flex-end">
-            <label class="fld" style="flex:2 1 280px">💬 Link Oficial da Comunidade WhatsApp (exibido no topo do app público)
-              <input type="url" id="megCommLink" value="${esc(state.communityLink || "")}" placeholder="https://chat.whatsapp.com/...">
-            </label>
-            <button type="button" class="ok" id="btnSaveCommLink">💾 Salvar Comunidade</button>
-          </div>
         </div>
 
         <div class="pills">
@@ -1217,6 +1452,7 @@
                 <select data-prog-st="${p.id}" style="width:auto;padding:4px 8px;font-size:12px">
                   ${Object.entries(STATUS_MAP).map(([k, v]) => `<option value="${k}" ${p.status === k ? "selected" : ""}>${v.ico} ${v.lbl}</option>`).join("")}
                 </select>
+                <button type="button" class="pri" data-act="quickLiveProg" data-id="${p.id}" style="padding:4px 9px;font-size:12px">📡 Chamar ao Vivo</button>
                 <button type="button" data-act="editProg" data-id="${p.id}" style="padding:4px 9px;font-size:12px">✏️ Editar</button>
                 <button type="button" class="dng" data-act="delProg" data-id="${p.id}" style="padding:4px 9px;font-size:12px">🗑️</button>
               </div>` : ""}
@@ -1426,6 +1662,47 @@
               <option value="SOLTEIRO" ${meg.ec === "SOLTEIRO" ? "selected" : ""}>Solteiros(as) / Ímpares</option>
             </select>
           </label>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg, rgba(212,81,26,0.08), rgba(245,158,11,0.08));border-color:var(--ac2);margin-bottom:14px">
+          <div class="sec-hdr" style="margin-bottom:8px">
+            <div>
+              <h3 style="margin:0;font-size:15.5px;color:var(--ac)">📡 Chamada ao Vivo no App (Tempo Real)</h3>
+              <div class="mu">Envia um alerta com filtro real de entrega: só abre som e modal nos celulares que correspondem ao público-alvo.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="btnTestTeamChime" style="padding:5px 10px;font-size:12px">🔔 Testar Som</button>
+              <button type="button" data-act="openLiveHist" style="padding:5px 10px;font-size:12px">📜 Histórico (${(state.liveAlerts || []).length})</button>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <span class="st st-live">🎯 Público-alvo dos filtros: ${esc(getMegTargetLabel())}</span>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <label class="fld" style="flex:1 1 220px">Título do Aviso
+              <input id="liveTitleInput" value="${esc(liveDraft.title)}" placeholder="Ex.: Chamada para Jogo!">
+            </label>
+          </div>
+          <label class="fld" style="margin-bottom:8px">Mensagem da Chamada ao Vivo
+            <textarea id="liveMsgInput" rows="2" placeholder="Ex.: Vai começar o Futebol Masculino no Campo! Cheguem junto!">${esc(liveDraft.msg)}</textarea>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:10px;cursor:pointer">
+            <input type="checkbox" id="liveChimeChk" ${liveDraft.chime ? "checked" : ""} style="width:auto">
+            🔔 Tocar alerta sonoro + vibração forte e abrir aviso na tela dos participantes
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="pri" id="btnSendLiveCall">📡 Disparar Chamada ao Vivo Agora</button>
+            <button type="button" id="btnPullMegToLive">📋 Puxar texto do modelo abaixo</button>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--soft);margin-bottom:14px">
+          <div class="row" style="align-items:flex-end">
+            <label class="fld" style="flex:2 1 280px">💬 Link Oficial da Comunidade WhatsApp (exibido no topo do app público)
+              <input type="url" id="megCommLink" value="${esc(state.communityLink || "")}" placeholder="https://chat.whatsapp.com/...">
+            </label>
+            <button type="button" class="ok" id="btnSaveCommLink">💾 Salvar Comunidade</button>
+          </div>
         </div>
 
         <div class="card" style="background:var(--soft);margin-bottom:14px">
@@ -1822,6 +2099,7 @@
       }
       return;
     }
+    if (e.target.id === "btnTestTeamChime") { playLiveChime(); toast("🔔 Som e vibração testados!"); return; }
     if (e.target.id === "btnPullMegToLive") {
       const txt = formatMegMsg(meg.text, null).replace(/\*/g, "");
       liveDraft.msg = txt;
@@ -1840,6 +2118,7 @@
         title,
         msg,
         chime,
+        target: getMegTargetObj(),
         targetLbl: getMegTargetLabel(),
         ts: Date.now(),
         senderTab: TAB_SENDER_ID
@@ -1953,6 +2232,17 @@
 
     if (act === "openQr") { showQrModal(); return; }
     else if (act === "openLiveHist") { showLiveHistoryModal(); return; }
+    else if (act === "openMyProfile") { showMyProfileModal(); return; }
+    else if (act === "quickLiveProg") { showQuickLiveProgModal(state.prog.find(x => x.id === id)); return; }
+    else if (act === "clearLiveBanner") {
+      const ts = Date.now();
+      state.liveClearedAt = ts;
+      renderLiveBanner();
+      if (rtChannel) { try { await rtChannel.send({ type: "broadcast", event: "clear_banner", payload: { ts } }); } catch (_) {} }
+      await saveStateCloud();
+      toast("Aviso ativo encerrado nos aparelhos.");
+      return;
+    }
     else if (act === "dismissLive") { if (id) localStorage.setItem(DISMISS_ALERT_KEY, id); renderLiveBanner(); return; }
     else if (act === "delLiveItem") { state.liveAlerts = (state.liveAlerts || []).filter(x => x.id !== id); showLiveHistoryModal(); renderLiveBanner(); saveStateCloud(); return; }
     else if (act === "clearLiveHist") { state.liveAlerts = []; closeModal(); render(); saveStateCloud(); toast("Histórico de chamadas limpo."); return; }
@@ -2099,6 +2389,9 @@
   applyTheme(localStorage.getItem(THEME_KEY) || "light");
   render();
   syncAll();
+  setupRealtime();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncAll(); });
+  window.addEventListener("online", () => syncAll());
 })();
 </script>
 </body>

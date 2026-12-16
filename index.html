@@ -132,6 +132,52 @@
     .hbadge.live { background: #16a34a; border-color: #bbf7d0; }
     .hbadge.off { background: #b45309; border-color: #fde68a; }
 
+    /* Community & Live Call Banners */
+    .comm-bar {
+      margin: 12px 0 0;
+      background: var(--sf);
+      border: 1.5px solid rgba(21, 128, 61, 0.35);
+      border-left: 5px solid var(--ok);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--sh);
+      max-width: 100%;
+    }
+    .live-banner {
+      margin: 12px 0 0;
+      background: linear-gradient(135deg, rgba(212, 81, 26, 0.12), rgba(245, 158, 11, 0.14));
+      border: 2px solid var(--ac2);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--sh);
+      max-width: 100%;
+    }
+    .live-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ac2);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      animation: pulse 1.6s infinite;
+    }
+
     /* PWA Install Banner */
     .pwa-bar {
       display: none;
@@ -428,6 +474,16 @@
 </header>
 
 <div class="wrap">
+  <div class="live-banner" id="liveBanner" style="display:none"></div>
+  <div class="comm-bar" id="commBar" style="display:none">
+    <div style="min-width:0;flex:1 1 220px">
+      <strong>💬 Comunidade Retiro Espiritual 2027 IBCT</strong>
+      <div class="mu">Entre na comunidade oficial do WhatsApp para receber avisos, links e chamadas das equipes.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="bt ok" id="btnJoinComm" href="https://chat.whatsapp.com/EcQDlec3peK608acMrwWus?s=cl&p=a&iam=2" target="_blank" rel="noopener">💬 Entrar na Comunidade</a>
+    </div>
+  </div>
   <div class="pwa-bar" id="pwaBar">
     <div>
       <strong>📲 Instale o App de Esportes no celular</strong>
@@ -445,7 +501,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v12</b> (15/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v13</b> (15/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -463,7 +519,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v12";
+  const APP_VER = "v13";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -473,6 +529,9 @@
   const SB_URL = "https://potijcpswtjttvwrlvto.supabase.co";
   const SB_KEY = "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E";
   const STATE_DOC_ID = "esp-state";
+  const DEFAULT_COMM_LINK = "https://chat.whatsapp.com/EcQDlec3peK608acMrwWus?s=cl&p=a&iam=2";
+  const DISMISS_ALERT_KEY = "esp_retiro_dismiss_alert_v1";
+  const TAB_SENDER_ID = "tab_" + Math.random().toString(36).slice(2, 10);
 
   const DAYS = [
     { k: "SAB", lbl: "Sábado · 06/02" },
@@ -560,6 +619,8 @@
       "Gincanas Bíblicas": "📣 *GINCANA BÍBLICA PRÉ-CULTO!* Olá, {nome}! Em 10 min no *Auditório Principal* tem *Esgrima Bíblica e Desafios* valendo chocolates e vouchers da Cantina! 📖🍫",
       "Geral": "📣 *AVISO ESPORTES CRÊ SER 2027!* Olá, {nome}! Confira a programação de {modalidade} ({horario}) em {local}. Vem participar! 🏆"
     },
+    communityLink: DEFAULT_COMM_LINK,
+    liveAlerts: [],
     groupLinks: {},
     calledMap: {}
   });
@@ -572,6 +633,8 @@
   let meg = { age: "all", esp: "ALL", sexo: "", ec: "", tpl: "Geral", horario: "Agora", local: "Campo de Futebol e espaço gramado ao lado", text: "" };
   let participants = [];
   let sbClient = null;
+  let rtChannel = null;
+  let liveDraft = { title: "📣 Chamada ao Vivo!", msg: "", chime: true };
   let deferredPrompt = null;
 
   const $ = s => document.querySelector(s);
@@ -713,6 +776,8 @@
           ...def, ...parsed,
           creds: { ...def.creds, ...(parsed.creds || {}) },
           msgTemplates: { ...def.msgTemplates, ...(parsed.msgTemplates || {}) },
+          communityLink: parsed.communityLink !== undefined ? parsed.communityLink : DEFAULT_COMM_LINK,
+          liveAlerts: Array.isArray(parsed.liveAlerts) ? parsed.liveAlerts.slice(0, 15) : [],
           groupLinks: { ...(def.groupLinks || {}), ...(parsed.groupLinks || {}) },
           calledMap: parsed.calledMap || {}
         }));
@@ -802,6 +867,8 @@
             ...def, ...stRow.dados,
             creds: { ...def.creds, ...(stRow.dados.creds || {}) },
             msgTemplates: { ...def.msgTemplates, ...(stRow.dados.msgTemplates || {}) },
+            communityLink: stRow.dados.communityLink !== undefined ? stRow.dados.communityLink : DEFAULT_COMM_LINK,
+            liveAlerts: Array.isArray(stRow.dados.liveAlerts) ? stRow.dados.liveAlerts.slice(0, 15) : [],
             groupLinks: { ...(def.groupLinks || {}), ...(stRow.dados.groupLinks || {}) },
             calledMap: stRow.dados.calledMap || {}
           }));
@@ -907,6 +974,174 @@
     ).join("");
   }
 
+
+  function fmtAlertTime(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    } catch (_) { return ""; }
+  }
+
+  function playLiveChime() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [[660, 0, 0.14], [880, 0.16, 0.22]].forEach(([freq, start, dur]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.001, now + start);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      });
+    } catch (_) {}
+  }
+
+  function renderCommBar() {
+    const bar = $("#commBar");
+    const btn = $("#btnJoinComm");
+    if (!bar || !btn) return;
+    const url = String(state.communityLink || "").trim();
+    if (!url) {
+      bar.style.display = "none";
+      return;
+    }
+    btn.href = url;
+    bar.style.display = "flex";
+  }
+
+  function renderLiveBanner() {
+    const box = $("#liveBanner");
+    if (!box) return;
+    const alerts = Array.isArray(state.liveAlerts) ? state.liveAlerts : [];
+    const latest = alerts[0];
+    if (!latest) {
+      box.style.display = "none";
+      return;
+    }
+    const dismissed = localStorage.getItem(DISMISS_ALERT_KEY);
+    if (dismissed === latest.id) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    box.innerHTML = `
+      <div class="live-banner-top">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <span class="live-pill">📣 CHAMADA AO VIVO</span>
+          <span class="st st-soon">🎯 ${esc(latest.targetLbl || "Todos")}</span>
+          <span class="mu">🕒 ${esc(fmtAlertTime(latest.ts))}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" data-act="openLiveHist" style="padding:4px 9px;font-size:11.5px">📜 Histórico (${alerts.length})</button>
+          <button type="button" data-act="dismissLive" data-id="${esc(latest.id)}" style="padding:4px 9px;font-size:11.5px">✕ Ocultar</button>
+        </div>
+      </div>
+      <div style="font-weight:800;font-size:15px;color:var(--ac);margin-bottom:2px">${esc(latest.title || "Aviso da Equipe de Esportes")}</div>
+      <div style="font-size:13.5px;white-space:pre-line">${esc(latest.msg || "")}</div>
+    `;
+  }
+
+  function showLiveAlertModal(al) {
+    if (!al) return;
+    const commUrl = String(state.communityLink || "").trim();
+    openModal(`
+      <div class="md-hdr">
+        <h3>📣 Chamada ao Vivo — Esportes</h3>
+        <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+        <span class="live-pill">⚡ AGORA</span>
+        <span class="st st-soon">🎯 ${esc(al.targetLbl || "Todos")}</span>
+        <span class="mu">🕒 ${esc(fmtAlertTime(al.ts))}</span>
+      </div>
+      <div class="card" style="background:var(--soft);margin-bottom:12px">
+        <div style="font-weight:800;font-size:16px;color:var(--ac);margin-bottom:4px">${esc(al.title || "Aviso da Equipe")}</div>
+        <div style="font-size:14px;white-space:pre-line">${esc(al.msg || "")}</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
+        ${commUrl ? `<a class="bt ok" href="${esc(commUrl)}" target="_blank" rel="noopener">💬 Comunidade WhatsApp</a>` : ""}
+        <button type="button" class="pri" onclick="document.getElementById('modalOv').classList.remove('show')">👍 Entendi</button>
+      </div>
+    `);
+  }
+
+  function showLiveHistoryModal() {
+    const alerts = Array.isArray(state.liveAlerts) ? state.liveAlerts : [];
+    openModal(`
+      <div class="md-hdr">
+        <h3>📜 Histórico de Chamadas ao Vivo (${alerts.length})</h3>
+        <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
+      </div>
+      <div style="max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:8px">
+        ${alerts.length ? alerts.map(a => `
+          <div style="border:1.5px solid var(--bd);border-left:4px solid var(--ac2);border-radius:12px;padding:10px;background:var(--bg)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+              <span class="st st-soon">🎯 ${esc(a.targetLbl || "Todos")}</span>
+              <span class="mu">🕒 ${esc(fmtAlertTime(a.ts))}</span>
+            </div>
+            <div style="font-weight:800;font-size:14px;color:var(--ac)">${esc(a.title || "Aviso")}</div>
+            <div style="font-size:13px;white-space:pre-line;margin-top:2px">${esc(a.msg || "")}</div>
+            ${isTeam ? `<div style="margin-top:6px"><button type="button" class="dng" data-act="delLiveItem" data-id="${esc(a.id)}" style="padding:3px 8px;font-size:11.5px">🗑️ Remover</button></div>` : ""}
+          </div>
+        `).join("") : '<div class="mu">Nenhuma chamada ao vivo enviada ainda.</div>'}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px">
+        ${isTeam && alerts.length ? `<button type="button" class="dng" data-act="clearLiveHist">🧹 Limpar Histórico</button>` : ""}
+        <button type="button" class="pri" onclick="document.getElementById('modalOv').classList.remove('show')">Fechar</button>
+      </div>
+    `);
+  }
+
+  function getMegTargetLabel() {
+    const parts = [];
+    const gObj = AGE_GROUPS.find(g => g.k === meg.age);
+    if (gObj && meg.age !== "all") parts.push(gObj.lbl.replace(/^[^ ]+ /, ""));
+    if (meg.esp !== "ALL") parts.push(meg.esp);
+    if (meg.sexo === "M") parts.push("Masculino");
+    if (meg.sexo === "F") parts.push("Feminino");
+    if (meg.ec === "CASADO") parts.push("Casados(as)");
+    if (meg.ec === "SOLTEIRO") parts.push("Solteiros(as)");
+    return parts.length ? parts.join(" · ") : "Todos os participantes";
+  }
+
+  function setupRealtime() {
+    const sb = getSb();
+    if (!sb || rtChannel) return;
+    try {
+      rtChannel = sb.channel("esp-retiro-live")
+        .on("broadcast", { event: "live_call" }, ({ payload }) => {
+          if (!payload || !payload.id) return;
+          if (!Array.isArray(state.liveAlerts)) state.liveAlerts = [];
+          if (!state.liveAlerts.some(x => x.id === payload.id)) {
+            state.liveAlerts = [payload, ...state.liveAlerts].slice(0, 15);
+            saveLocalState();
+          }
+          localStorage.removeItem(DISMISS_ALERT_KEY);
+          render();
+          if (payload.senderTab !== TAB_SENDER_ID) {
+            if (payload.chime !== false) playLiveChime();
+            showLiveAlertModal(payload);
+          }
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "config", filter: "id=eq." + STATE_DOC_ID }, () => {
+          syncAll();
+  setupRealtime();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncAll(); });
+  window.addEventListener("online", () => syncAll());
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+
   function renderProg() {
     const list = state.prog
       .filter(p => progDay === "ALL" || p.dia === progDay)
@@ -921,6 +1156,44 @@
           </div>
           ${isTeam ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-act="newProg">＋ Nova Atividade</button><button type="button" data-act="exitTeam">✕ Fechar Edição</button></div>` : ""}
         </div>
+        <div class="card" style="background:linear-gradient(135deg, rgba(212,81,26,0.08), rgba(245,158,11,0.08));border-color:var(--ac2);margin-bottom:14px">
+          <div class="sec-hdr" style="margin-bottom:8px">
+            <div>
+              <h3 style="margin:0;font-size:15.5px;color:var(--ac)">📡 Chamada ao Vivo no App (Tempo Real)</h3>
+              <div class="mu">Envia um alerta instantâneo na tela de todos que estão com o app aberto (100% gratuito).</div>
+            </div>
+            <button type="button" data-act="openLiveHist" style="padding:5px 10px;font-size:12px">📜 Histórico (${(state.liveAlerts || []).length})</button>
+          </div>
+          <div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <span class="st st-live">🎯 Público-alvo dos filtros: ${esc(getMegTargetLabel())}</span>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <label class="fld" style="flex:1 1 220px">Título do Aviso
+              <input id="liveTitleInput" value="${esc(liveDraft.title)}" placeholder="Ex.: Chamada para Jogo!">
+            </label>
+          </div>
+          <label class="fld" style="margin-bottom:8px">Mensagem da Chamada ao Vivo
+            <textarea id="liveMsgInput" rows="2" placeholder="Ex.: Vai começar o Futebol Masculino no Campo! Cheguem junto!">${esc(liveDraft.msg)}</textarea>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:10px;cursor:pointer">
+            <input type="checkbox" id="liveChimeChk" ${liveDraft.chime ? "checked" : ""} style="width:auto">
+            🔔 Tocar alerta sonoro e abrir aviso na tela dos participantes
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="pri" id="btnSendLiveCall">📡 Disparar Chamada ao Vivo Agora</button>
+            <button type="button" id="btnPullMegToLive">📋 Puxar texto do modelo abaixo</button>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--soft);margin-bottom:14px">
+          <div class="row" style="align-items:flex-end">
+            <label class="fld" style="flex:2 1 280px">💬 Link Oficial da Comunidade WhatsApp (exibido no topo do app público)
+              <input type="url" id="megCommLink" value="${esc(state.communityLink || "")}" placeholder="https://chat.whatsapp.com/...">
+            </label>
+            <button type="button" class="ok" id="btnSaveCommLink">💾 Salvar Comunidade</button>
+          </div>
+        </div>
+
         <div class="pills">
           <button type="button" class="pill ${progDay === "ALL" ? "on" : ""}" data-day="ALL">Todos os dias (${state.prog.length})</button>
           ${DAYS.map(d => `<button type="button" class="pill ${progDay === d.k ? "on" : ""}" data-day="${d.k}">${d.lbl} (${state.prog.filter(p => p.dia === d.k).length})</button>`).join("")}
@@ -1088,6 +1361,7 @@
     } else {
       txt = txt.replace(/\s*\n?\s*(?:Link do grupo:\s*)?\{link_grupo\}/gi, "");
     }
+    txt = txt.replace(/\{link_comunidade\}/g, (state.communityLink || "").trim());
     return txt;
   }
 
@@ -1245,6 +1519,8 @@
 
   function render() {
     updateAuthUI();
+    renderCommBar();
+    renderLiveBanner();
     renderTabs();
     const m = $("#appMain");
     if (curTab === "prog") m.innerHTML = renderProg();
@@ -1546,6 +1822,49 @@
       }
       return;
     }
+    if (e.target.id === "btnPullMegToLive") {
+      const txt = formatMegMsg(meg.text, null).replace(/\*/g, "");
+      liveDraft.msg = txt;
+      const inp = $("#liveMsgInput");
+      if (inp) inp.value = txt;
+      toast("Texto puxado para a Chamada ao Vivo!");
+      return;
+    }
+    if (e.target.id === "btnSendLiveCall") {
+      const title = ($("#liveTitleInput")?.value || "").trim() || "📣 Chamada ao Vivo!";
+      const msg = ($("#liveMsgInput")?.value || "").trim();
+      const chime = !!$("#liveChimeChk")?.checked;
+      if (!msg) return toast("Digite a mensagem da Chamada ao Vivo.");
+      const alertObj = {
+        id: uid("live_"),
+        title,
+        msg,
+        chime,
+        targetLbl: getMegTargetLabel(),
+        ts: Date.now(),
+        senderTab: TAB_SENDER_ID
+      };
+      if (!Array.isArray(state.liveAlerts)) state.liveAlerts = [];
+      state.liveAlerts = [alertObj, ...state.liveAlerts].slice(0, 15);
+      liveDraft.msg = "";
+      localStorage.removeItem(DISMISS_ALERT_KEY);
+      render();
+      if (rtChannel) {
+        try {
+          await rtChannel.send({ type: "broadcast", event: "live_call", payload: alertObj });
+        } catch (_) {}
+      }
+      await saveStateCloud();
+      toast("📡 Chamada ao Vivo enviada para todos os celulares conectados!");
+      return;
+    }
+    if (e.target.id === "btnSaveCommLink") {
+      state.communityLink = ($("#megCommLink")?.value || "").trim();
+      render();
+      await saveStateCloud();
+      toast(state.communityLink ? "Link da Comunidade salvo!" : "Botão da Comunidade ocultado.");
+      return;
+    }
     if (e.target.id === "btnCopyGroup") {
       try {
         await navigator.clipboard.writeText(formatMegMsg(meg.text, null));
@@ -1633,6 +1952,10 @@
     const act = actBtn.dataset.act, id = actBtn.dataset.id;
 
     if (act === "openQr") { showQrModal(); return; }
+    else if (act === "openLiveHist") { showLiveHistoryModal(); return; }
+    else if (act === "dismissLive") { if (id) localStorage.setItem(DISMISS_ALERT_KEY, id); renderLiveBanner(); return; }
+    else if (act === "delLiveItem") { state.liveAlerts = (state.liveAlerts || []).filter(x => x.id !== id); showLiveHistoryModal(); renderLiveBanner(); saveStateCloud(); return; }
+    else if (act === "clearLiveHist") { state.liveAlerts = []; closeModal(); render(); saveStateCloud(); toast("Histórico de chamadas limpo."); return; }
     else if (act === "goHome") { closeModal(); curTab = "prog"; progDay = "ALL"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     else if (act === "exitTeam") { closeModal(); isTeam = false; sessionStorage.removeItem(AUTH_KEY); curTab = "prog"; render(); toast("Edição encerrada. Retornando à tela principal."); return; }
     else if (act === "newProg") showProgModal();
@@ -1720,6 +2043,7 @@
       }
       return;
     }
+    if (e.target.id === "liveChimeChk") { liveDraft.chime = e.target.checked; return; }
     if (e.target.id === "megLocalSel") {
       if (e.target.value === "__custom__") {
         const inp = $("#megLocal");
@@ -1744,6 +2068,8 @@
       if (sel) sel.value = [...sel.options].some(o => o.value === meg.local && o.value !== "__custom__") ? meg.local : "__custom__";
     }
     if (e.target.id === "megTxt") meg.text = e.target.value;
+    if (e.target.id === "liveTitleInput") liveDraft.title = e.target.value;
+    if (e.target.id === "liveMsgInput") liveDraft.msg = e.target.value;
     if (e.target.id === "megGroupLink") {
       if (!state.groupLinks) state.groupLinks = {};
       state.groupLinks[meg.tpl] = e.target.value;

@@ -512,7 +512,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v16</b> (16/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v17</b> (16/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -530,7 +530,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v16";
+  const APP_VER = "v17";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -641,6 +641,7 @@
   let state = loadLocalState();
   let isTeam = sessionStorage.getItem(AUTH_KEY) === "1";
   let curTab = "prog";
+  let rotSubTab = "";
   let progDay = "ALL";
   let modFilter = "ALL";
   let meg = { age: "all", esp: "ALL", sexo: "", ec: "", tpl: "Geral", horario: "Agora", local: "Campo de Futebol e espaço gramado ao lado", text: "" };
@@ -980,7 +981,8 @@
       { k: "mods", ico: "⚽", lbl: "Modalidades & Torneios", cnt: state.mods.length },
       { k: "ginc", ico: "📖", lbl: "Gincanas Bíblicas", cnt: state.gincanas.length },
       { k: "pod", ico: "🏆", lbl: "Podium", cnt: state.podium.length },
-      { k: "mega", ico: "📣", lbl: isTeam ? "Megafone Digital" : "🔒 Megafone Equipe", cnt: participants.filter(p => p.wa).length }
+      { k: "mega", ico: "📣", lbl: isTeam ? "Megafone Digital" : "🔒 Megafone Equipe", cnt: participants.filter(p => p.wa).length },
+      { k: "rot", ico: "📋", lbl: isTeam ? "Roteiros Equipe (v3)" : "📖 Como Funciona", cnt: 2 }
     ];
     $("#navTabs").innerHTML = tabs.map(t =>
       `<button type="button" class="tab ${curTab === t.k ? "on" : ""}" data-tab="${t.k}">${t.ico} ${t.lbl} <span class="cnt">${t.cnt}</span></button>`
@@ -1796,6 +1798,169 @@
       </div>`;
   }
 
+  function renderRoteiros() {
+    const subTabs = isTeam
+      ? [
+          { k: "equipe", lbl: "📣 Envio & Filtros (Equipe)" },
+          { k: "comunidade", lbl: "💬 Comunidade (AVISOS, GERAL, Outros)" },
+          { k: "momentos", lbl: "📅 4 Momentos & Grade Oficial" },
+          { k: "participante", lbl: "👥 Guia Participante & Placa A4" }
+        ]
+      : [
+          { k: "participante", lbl: "👥 Como Funciona (Participante)" },
+          { k: "comunidade", lbl: "💬 Comunidade & Filtros" },
+          { k: "momentos", lbl: "📍 Locais & Horários Oficiais" }
+        ];
+    if (!rotSubTab || !subTabs.some(t => t.k === rotSubTab)) {
+      rotSubTab = isTeam ? "equipe" : "participante";
+    }
+
+    let bodyHtml = "";
+    if (rotSubTab === "equipe" && isTeam) {
+      bodyHtml = `
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">1. Os 3 Canais de Envio de Mensagens (Custo Zero)</h3>
+          <div style="font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+            <div><b>📡 Canal 1 — Chamada ao Vivo no App (Realtime):</b> dispare pelo <i>Megafone Digital</i> ou direto pelo botão <b>📡 Chamar ao Vivo</b> em cada atividade da aba <i>Programação</i> (já preenche título, horário, local, público-alvo e muda o status para <i>Chamando agora</i>). Quem estiver com o app aberto recebe banner pulsante <b>🔴 AO VIVO AGORA</b>, modal, fanfarra e vibração forte. As últimas 15 chamadas ficam salvas no <b>📜 Histórico</b>. Use <b>🛑 Encerrar Aviso</b> quando a atividade começar.</div>
+            <div><b>💬 Canal 2 — Comunidade WhatsApp (Retiro Espiritual 2027 IBCT):</b> no <i>Megafone Digital</i>, selecione o modelo, ajuste Horário (<code>{horario}</code>) e Local (<code>{local}</code>), clique em <b>📋 Copiar Chamada para Grupos WhatsApp</b> e cole no canal <b>★ AVISOS</b> (e no subgrupo da modalidade, se houver).</div>
+            <div><b>📲 Canal 3 — Megafone Individual (wa.me) + .CSV:</b> use para repescagem pós-inscrição ou para chamar quem ainda não compareceu. Ao tocar em <b>📲 Chamar</b>, o WhatsApp abre com o primeiro nome da pessoa já preenchido e o botão marca <b>✓ Chamado</b> automaticamente para ninguém da equipe chamar duas vezes. O botão <b>📥 Exportar Contatos (.CSV)</b> gera a planilha pronta para o Google Contatos com a tag <code>(Retiro 27)</code>.</div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">2. Comportamento dos Filtros (Megafone Equipe × Meus Avisos)</h3>
+          <div style="font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+            <div><b>🎯 Na Equipe (Megafone Digital):</b> os filtros de <i>Faixa Etária</i> (0–11 CROSS, 12–17 LIGA, 18–29 Jovens, 30+ Adultos), <i>Modalidade marcada na inscrição</i>, <i>Sexo</i> e <i>Estado Civil (Casados × Solteiros)</i> filtram a lista de contatos individuais (<code>wa.me</code> e <code>.CSV</code>) <b>e</b> gravam o público-alvo real dentro da <b>Chamada ao Vivo</b>.</div>
+            <div><b>📱 No Celular do Participante (🎯 Meus Avisos):</b> quem deixa em <b>Todos</b> recebe todas as chamadas. Quem configura seu perfil/modalidades no botão <b>🎯 Meus Avisos</b> do topo recebe o banner ativo, o modal, o som e a vibração <b>somente</b> quando a chamada corresponde ao seu perfil <i>(chamadas de outros públicos continuam visíveis no 📜 Histórico com a tag "Outro público")</i>.</div>
+            <div><b>🔔 Áudio &amp; Vibração:</b> use <b>🔔 Testar Som</b> no Megafone (ou <b>🔔 Testar Som &amp; Vibração</b> no modal do participante) para validar a saída de som do aparelho no sítio.</div>
+          </div>
+        </div>
+      `;
+    } else if (rotSubTab === "comunidade") {
+      bodyHtml = `
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">💬 Regras dos Grupos na Comunidade Retiro Espiritual 2027 IBCT</h3>
+          <div style="font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:10px">
+            <div><b>★ AVISOS (Fixado no topo · Somente admins da Comunidade):</b> canal oficial de mão única. Todo participante que entra na Comunidade já recebe as mensagens daqui. Use para chamadas de jogos, horários, alterações de local e resultados do Podium. <b>Regra de ouro:</b> poste aqui primeiro antes de replicar em outros grupos.</div>
+            <div><b>• GERAL (Grupo padrão):</b> grupo onde todos caem automaticamente ao entrar pelo link. Serve para boas-vindas, integração e dúvidas rápidas. Nunca poste um aviso urgente apenas no Geral — ele se perde nas conversas.</div>
+            <div><b>+ Outros Grupos (Criados sob demanda):</b> subgrupos criados pelo botão <i>Adicionar grupo</i> na Comunidade conforme a necessidade (ex.: Futebol Masculino, Vôlei Feminino, Dominó, LIGA, CROSS) para formar times, combinar chaves e conversar por modalidade sem poluir o canal de Avisos.</div>
+          </div>
+        </div>
+        ${isTeam ? `
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">🔗 Troca Rápida de Links na Comunidade (sem mexer no código)</h3>
+          <div style="font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+            <div><b>Botão principal do topo (<code>{link_comunidade}</code>):</b> na aba <i>Megafone Digital → Link Oficial da Comunidade WhatsApp</i>, cole o novo link (ex.: de um subgrupo específico) e toque em <b>💾 Salvar Comunidade</b>. O botão <b>💬 Entrar na Comunidade</b> no topo do app e dentro do alerta ao vivo atualiza na hora via Supabase.</div>
+            <div><b>Links por modalidade (<code>{link_grupo}</code>):</b> escolha o <i>Modelo de Mensagem</i>, cole o link do subgrupo correspondente no campo <i>Link do Grupo WhatsApp</i>, clique em <b>💾 Salvar Link</b> e use <b>➕ Inserir {link_grupo} no texto</b> + <b>💾 Salvar modelo</b>.</div>
+          </div>
+        </div>` : `
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">🎯 Como Usar os Filtros (Meus Avisos)</h3>
+          <div style="font-size:13.5px;line-height:1.55">
+            Toque em <b>🎯 Meus Avisos</b> na barra do topo para marcar sua faixa etária, sexo, estado civil e suas modalidades. Assim, seu celular só toca e abre aviso na tela para as chamadas que interessam a você (as demais ficam guardadas no <b>📜 Histórico</b>).
+          </div>
+        </div>`}
+      `;
+    } else if (rotSubTab === "momentos") {
+      bodyHtml = `
+        ${isTeam ? `
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">📅 Passo a Passo Operacional da Equipe (4 Momentos)</h3>
+          <div style="font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+            <div><b>Etapa 1 — Encerramento das Inscrições (Pré-Retiro):</b> divulgue o link/QR Code do app para os inscritos entrarem pelo botão <b>💬 Entrar na Comunidade</b>. No <i>Megafone Digital</i>, filtre e clique em <b>📲 Chamar</b> para enviar convite individual com <code>{link_comunidade}</code> a quem ainda não entrou (ou exporte o <code>.CSV</code> para o Google Contatos — evite adicionar dezenas de pessoas à força de uma só vez).</div>
+            <div><b>Etapa 2 — Antes de Cada Jogo / Torneio (No Sítio · 30 seg):</b> toque em <b>📡 Chamar ao Vivo</b> direto no card da <i>Programação</i> (marca <i>Chamando agora</i> e dispara o alerta no app) + copie a chamada do Megafone e cole no canal <b>★ AVISOS</b> (e no subgrupo da modalidade, se houver).</div>
+            <div><b>Etapa 3 — Faltou gente? Repescagem:</b> no <i>Megafone Digital</i>, filtre pela modalidade, faixa etária ou Casados × Solteiros e toque em <b>📲 Chamar</b> em quem falta (o botão marca <b>✓ Chamado</b> para a equipe não repetir).</div>
+            <div><b>Etapa 4 — Fim do Jogo &amp; Podium:</b> mude a atividade para <i>Concluído</i>, toque em <b>🛑 Encerrar Aviso</b> se o banner ainda estiver ativo, registre 1º/2º/3º lugares no <b>🏆 Podium</b> (controlando medalhas e troféu simbólico para foto) e publique o resultado em <b>★ AVISOS</b>.</div>
+          </div>
+        </div>` : ""}
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">📍 Grade Oficial de Locais, Horários e Premiações</h3>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Local Oficial</th><th>Modalidades / Atividades</th><th>Horários &amp; Premiação</th></tr></thead>
+              <tbody>
+                <tr><td><b>Campo de Futebol e espaço gramado ao lado</b></td><td>Futebol Masc. e Fem. (Casados × Solteiros), Futebol de Casais, Vôlei Masc. e Fem., Golzinho Infantil (CROSS em dupla), Queimada (Solteiras × Casadas) e Atletismo</td><td>Tardes de Sábado, Domingo e Segunda (a partir das 14h). Medalhas de 1º/2º/3º + Troféu simbólico para foto (Futebol Masc./Fem. e Golzinho Infantil).</td></tr>
+                <tr><td><b>Espaço da Cantina</b></td><td>Torneio de Dominó (Duplas)</td><td>À tarde. Dupla vencedora ganha <b>1 Voucher na Cantina</b> + foto com Troféu simbólico.</td></tr>
+                <tr><td><b>Espaço atrás do Check-in</b></td><td>Ping-pong (Individual) e Totó / Pebolim (Duplas)</td><td>Segunda-feira à tarde: <b>13h45</b> Ping-pong · <b>15h00</b> Totó. Medalhas de 1º, 2º e 3º lugares.</td></tr>
+                <tr><td><b>Auditório Principal</b></td><td>Gincanas Bíblicas (Esgrima Bíblica, Complete o Versículo, Cite o Versículo Lido) e Podium Oficial</td><td>Gincanas: Pré-culto (<b>19h15</b>) com chocolates, brindes e vouchers. Podium Oficial: <b>Terça-feira às 10h30</b>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <h3 style="margin:0 0 8px;color:var(--ac);font-size:15.5px">✅ Guia Rápido do Participante (4 Passos)</h3>
+          <div style="font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+            <div><b>1. Entrar na Comunidade WhatsApp:</b> toque em <b>💬 Entrar na Comunidade</b> no topo do app e acompanhe principalmente o canal <b>★ AVISOS</b> (fixado no topo).</div>
+            <div><b>2. Configurar 🎯 Meus Avisos:</b> escolha sua faixa etária, sexo, estado civil e suas modalidades no topo para receber apenas as chamadas ao vivo dos seus jogos. Use <b>🔔 Testar Som &amp; Vibração</b> para garantir o alerta.</div>
+            <div><b>3. Instalar o App na tela inicial:</b> toque em <b>Instalar App</b> (ou "Adicionar à tela de início" no navegador) para consultar horários e pódio mesmo com sinal fraco no Sítio Quinca Donna.</div>
+            <div><b>4. Conferir os 4 Locais Oficiais:</b> <i>Campo de Futebol e espaço gramado ao lado</i> · <i>Espaço da Cantina</i> (Dominó) · <i>Espaço atrás do Check-in</i> (Ping-pong 13h45 e Totó 15h00 na segunda) · <i>Auditório Principal</i> (Gincanas pré-culto 19h15 e Podium na terça 10h30).</div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="card">
+        <div class="sec-hdr">
+          <div>
+            <h2>📋 Roteiros Oficiais v3 — Procedimentos, Filtros &amp; Comunidade</h2>
+            <div class="mu">Liderança responsável: <b>Vítor, Alisson, Wellington, Leo</b> · Retiro CRÊ SER 2027 (IBCT) · 06 a 09/02/2027</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${isTeam ? `<button type="button" class="pri" onclick="document.querySelector('[data-tab=\'mega\']').click()">📣 Ir para Megafone</button>` : ""}
+            <button type="button" data-act="goHome">🏠 Programação</button>
+          </div>
+        </div>
+
+        <div class="pills">
+          ${subTabs.map(t => `<button type="button" class="pill ${rotSubTab === t.k ? "on" : ""}" data-rotsub="${t.k}">${t.lbl}</button>`).join("")}
+        </div>
+
+        ${bodyHtml}
+
+        <div class="grid" style="margin-top:12px">
+          ${isTeam ? `
+          <div class="prog-item" style="border-left:4px solid var(--ac)">
+            <div class="prog-top">
+              <span class="prog-time">PDF OFICIAL · 2 PÁGINAS · IDV</span>
+              <span class="st st-live">v3 Atualizado</span>
+            </div>
+            <div class="prog-title">📄 Roteiro da Equipe de Esportes &amp; Gincanas (v3)</div>
+            <div class="mu">Procedimentos de disparo, regras de AVISOS / GERAL / Outros Grupos, comportamento dos filtros e grade de locais.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+              <a class="bt pri" href="./roteiro_equipe_esportes.pdf" target="_blank" rel="noopener">👁️ Abrir PDF</a>
+              <a class="bt" href="./roteiro_equipe_esportes.pdf" download="roteiro_megafone_comunidade_esportes_retiro_2027_idv-v3.pdf">⬇️ Baixar PDF</a>
+            </div>
+            <details style="margin-top:8px">
+              <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ac)">🖥️ Visualizar Roteiro v3 aqui na tela</summary>
+              <iframe src="./roteiro_equipe_esportes.pdf" title="Roteiro da Equipe v3" style="width:100%;height:520px;border:1px solid var(--bd);border-radius:10px;margin-top:8px;background:#fff"></iframe>
+            </details>
+          </div>` : ""}
+
+          <div class="prog-item" style="border-left:4px solid var(--ok)">
+            <div class="prog-top">
+              <span class="prog-time">PDF OFICIAL · 1 PÁGINA · IDV</span>
+              <span class="st st-done">v3 Atualizado</span>
+            </div>
+            <div class="prog-title">📄 Placa A4 Oficial de Esportes &amp; QR Code (v3)</div>
+            <div class="mu">Guia visual resumido com QR Code oficial e liderança (Vítor, Alisson, Wellington e Leo) para afixar nos 4 pontos do sítio.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+              <a class="bt pri" href="./placa_a4_esportes.pdf" target="_blank" rel="noopener">👁️ Abrir Placa A4</a>
+              <a class="bt" href="./placa_a4_esportes.pdf" download="placa_a4_esportes_retiro_2027_idv-v3.pdf">⬇️ Baixar PDF</a>
+            </div>
+            <details style="margin-top:8px">
+              <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ac)">🖥️ Visualizar Placa A4 v3 aqui na tela</summary>
+              <iframe src="./placa_a4_esportes.pdf" title="Placa A4 Esportes v3" style="width:100%;height:520px;border:1px solid var(--bd);border-radius:10px;margin-top:8px;background:#fff"></iframe>
+            </details>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     updateAuthUI();
     renderCommBar();
@@ -1807,6 +1972,7 @@
     else if (curTab === "ginc") m.innerHTML = renderGincanas();
     else if (curTab === "pod") m.innerHTML = renderPodium();
     else if (curTab === "mega") m.innerHTML = renderMega();
+    else if (curTab === "rot") m.innerHTML = renderRoteiros();
   }
 
   function openModal(html) {
@@ -2179,6 +2345,9 @@
   }
 
   document.addEventListener("click", async e => {
+    const rotSubBtn = e.target.closest("[data-rotsub]");
+    if (rotSubBtn) { rotSubTab = rotSubBtn.dataset.rotsub; render(); return; }
+
     const tBtn = e.target.closest("[data-tab]");
     if (tBtn) { curTab = tBtn.dataset.tab; render(); return; }
 
@@ -2348,8 +2517,8 @@
     const act = actBtn.dataset.act, id = actBtn.dataset.id;
 
     if (act === "openQr") { showQrModal(); return; }
-    else if (act === "openRoteiros") { showRoteirosModal("equipe"); return; }
-    else if (act === "openGuiaPub") { showRoteirosModal("participante"); return; }
+    else if (act === "openRoteiros") { curTab = "rot"; rotSubTab = "equipe"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    else if (act === "openGuiaPub") { curTab = "rot"; rotSubTab = "participante"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     else if (act === "openLiveHist") { showLiveHistoryModal(); return; }
     else if (act === "openMyProfile") { showMyProfileModal(); return; }
     else if (act === "quickLiveProg") { showQuickLiveProgModal(state.prog.find(x => x.id === id)); return; }

@@ -443,7 +443,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v8</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v9</b> (15/12/2026) · <code>esporte-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -461,7 +461,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v8";
+  const APP_VER = "v9";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -503,10 +503,10 @@
     updatedAt: 0,
     prog: [
       { id: "p1", dia: "SAB", turno: "Manhã", hora: "09:00", titulo: "Gincanas Bíblicas — Abertura & Pós-Culto", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "Dinâmicas rápidas com brindes, chocolates e vouchers da Cantina." },
-      { id: "p2", dia: "SAB", turno: "Tarde", hora: "14:00 – 16:00", titulo: "Golzinho Infantil (CROSS)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Crianças 0 a 11 anos · Medalhas 1º, 2º e 3º." },
+      { id: "p2", dia: "SAB", turno: "Tarde", hora: "14:00 – 16:00", titulo: "Golzinho Infantil (CROSS · Em Dupla)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Em dupla (0 a 11 anos) · Medalha para a dupla vencedora + Troféu simbólico para foto (retorna à IBCT)." },
       { id: "p3", dia: "SAB", turno: "Tarde", hora: "16:00", titulo: "Futebol de Casais", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Integração descontraída para casais." },
       { id: "p4", dia: "SAB", turno: "Pré-Culto", hora: "19:15", titulo: "Esgrima Bíblica & Complete o Versículo", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "15 min antes do culto · Brindes e vouchers da Cantina." },
-      { id: "p5", dia: "SAB", turno: "Noite", hora: "21:30", titulo: "Torneio de Dominó (Pós-Culto)", local: "Espaço da Cantina", cat: "Torneio", status: "soon", obs: "Duplas e individual · Acompanhe a chamada no Megafone." },
+      { id: "p5", dia: "SAB", turno: "Tarde", hora: "15:00", titulo: "Torneio de Dominó (Duplas)", local: "Espaço da Cantina", cat: "Torneio", status: "soon", obs: "Realizado à tarde no Espaço da Cantina · Dupla vencedora ganha voucher na Cantina + foto com Troféu simbólico." },
       { id: "p6", dia: "DOM", turno: "Tarde", hora: "14:30 – 15:00", titulo: "Atletismo (Provas Rápidas)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Corridas por faixa etária · Medalhas 1º, 2º e 3º." },
       { id: "p7", dia: "DOM", turno: "Tarde", hora: "15:00 – 16:00", titulo: "Queimada (Solteiras × Casadas)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Equipes Solteiras × Casadas e juvenil." },
       { id: "p8", dia: "DOM", turno: "Tarde", hora: "16:10", titulo: "Futebol Masculino (Casados × Solteiros)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Medalhas para os atletas + Troféu simbólico para foto (retorna à IBCT)." },
@@ -514,19 +514,19 @@
       { id: "p10", dia: "DOM", turno: "Pré-Culto", hora: "19:15", titulo: "Cite o Versículo Lido — Gincana Relâmpago", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "Chocolates e vouchers da Cantina na hora." },
       { id: "p11", dia: "SEG", turno: "Tarde", hora: "13:45", titulo: "Torneio de Ping-pong", local: "Espaço atrás do Check-in", cat: "Torneio", status: "soon", obs: "Eliminatória simples · Medalhas 1º, 2º e 3º." },
       { id: "p12", dia: "SEG", turno: "Tarde", hora: "15:00", titulo: "Torneio de Totó (Pebolim)", local: "Espaço atrás do Check-in", cat: "Torneio", status: "soon", obs: "Duplas sorteadas ou formadas na hora." },
-      { id: "p13", dia: "SEG", turno: "Tarde", hora: "16:00", titulo: "Vôlei Masculino & Futebol Feminino (Casadas × Solteiras)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Finais e entrega de medalhas." },
+      { id: "p13", dia: "SEG", turno: "Tarde", hora: "16:00", titulo: "Vôlei Masculino & Futebol Feminino (Casadas × Solteiras)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Finais, medalhas e Troféu simbólico para foto (Futebol Feminino)." },
       { id: "p14", dia: "TER", turno: "Manhã", hora: "10:30", titulo: "Podium Oficial & Entrega de Medalhas", local: "Auditório Principal", cat: "Podium", status: "soon", obs: "Fotos oficiais com os troféus simbólicos da igreja + entrega de medalhas." }
     ],
     mods: [
       { id: "m1", nome: "Futebol Masculino", formato: "Casados × Solteiros", tipo: "Esporte Coletivo", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Futebol Masculino", equipes: ["Time Casados", "Time Solteiros"], obs: "Troféu simbólico (foto) + medalhas individuais." },
-      { id: "m2", nome: "Futebol Feminino", formato: "Casadas × Solteiras", tipo: "Esporte Coletivo", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Futebol Feminino", equipes: ["Time Casadas", "Time Solteiras"], obs: "Medalhas para 1º e 2º lugares." },
+      { id: "m2", nome: "Futebol Feminino", formato: "Casadas × Solteiras", tipo: "Esporte Coletivo", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Futebol Feminino", equipes: ["Time Casadas", "Time Solteiras"], obs: "Troféu simbólico (foto) + medalhas para 1º e 2º lugares." },
       { id: "m3", nome: "Vôlei Masculino", formato: "Equipes / Misto ou Casados × Solteiros", tipo: "Esporte Coletivo", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Vôlei Masculino", equipes: [], obs: "Sets de 15 pontos (melhor de 3)." },
       { id: "m4", nome: "Vôlei Feminino", formato: "Casadas × Solteiras", tipo: "Esporte Coletivo", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Vôlei Feminino", equipes: ["Casadas", "Solteiras"], obs: "Medalhas para as vencedoras." },
-      { id: "m5", nome: "Golzinho Infantil", formato: "Crianças 0–11 anos (CROSS)", tipo: "Esporte Infantil", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Golzinho Infantil", equipes: [], obs: "Acompanhamento dos líderes CROSS e Esportes." },
+      { id: "m5", nome: "Golzinho Infantil", formato: "Em dupla · Crianças 0–11 anos (CROSS)", tipo: "Esporte Infantil", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Golzinho Infantil", equipes: [], obs: "Em dupla · Medalha para a dupla vencedora + Troféu simbólico para foto." },
       { id: "m6", nome: "Queimada", formato: "Solteiras × Casadas / Juvenil", tipo: "Esporte Coletivo", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Queimada", equipes: ["Solteiras", "Casadas"], obs: "Partidas dinâmicas na tarde de domingo." },
       { id: "m7", nome: "Atletismo", formato: "Provas por Faixa Etária", tipo: "Esporte Individual", local: "Campo de Futebol e espaço gramado ao lado", regKey: "Atletismo", equipes: [], obs: "Corridas curtas e revezamento." },
       { id: "m8", nome: "Totó (Pebolim)", formato: "Torneio em Duplas", tipo: "Torneio de Salão", local: "Espaço atrás do Check-in", regKey: "Totó", equipes: [], obs: "Chaveamento rápido na segunda 15h." },
-      { id: "m9", nome: "Dominó", formato: "Torneio em Duplas / Individual", tipo: "Torneio de Salão", local: "Espaço da Cantina", regKey: "Dominó", equipes: [], obs: "Sábado após o culto da noite." },
+      { id: "m9", nome: "Dominó", formato: "Torneio em Duplas (Tarde)", tipo: "Torneio de Salão", local: "Espaço da Cantina", regKey: "Dominó", equipes: [], obs: "À tarde no Espaço da Cantina · Dupla vencedora ganha voucher na Cantina + foto com Troféu simbólico." },
       { id: "m10", nome: "Ping-pong", formato: "Torneio Individual", tipo: "Torneio de Salão", local: "Espaço atrás do Check-in", regKey: "Ping-pong", equipes: [], obs: "Segunda-feira às 13h45." }
     ],
     gincanas: [
@@ -536,12 +536,12 @@
     ],
     podium: [
       { id: "pd1", mod: "Futebol Masculino (Casados × Solteiros)", p1: "", p2: "", p3: "", temTrofeu: true, trofeuStatus: "Com a Igreja (para foto)", medEntregue: false },
-      { id: "pd2", mod: "Futebol Feminino (Casadas × Solteiras)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd2", mod: "Futebol Feminino (Casadas × Solteiras)", p1: "", p2: "", p3: "", temTrofeu: true, trofeuStatus: "Com a Igreja (para foto)", medEntregue: false },
       { id: "pd3", mod: "Vôlei Masculino", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
       { id: "pd4", mod: "Vôlei Feminino (Casadas × Solteiras)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
-      { id: "pd5", mod: "Golzinho Infantil (CROSS)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd5", mod: "Golzinho Infantil (CROSS · Em Dupla)", p1: "", p2: "", p3: "", temTrofeu: true, trofeuStatus: "Com a Igreja (para foto)", medEntregue: false },
       { id: "pd6", mod: "Totó (Pebolim)", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
-      { id: "pd7", mod: "Dominó", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false },
+      { id: "pd7", mod: "Dominó (Duplas · Voucher Cantina)", p1: "", p2: "", p3: "", temTrofeu: true, trofeuStatus: "Com a Igreja (para foto)", medEntregue: false },
       { id: "pd8", mod: "Ping-pong", p1: "", p2: "", p3: "", temTrofeu: false, trofeuStatus: "—", medEntregue: false }
     ],
     msgTemplates: {
@@ -549,11 +549,11 @@
       "Futebol Feminino": "📣 *MEGAFONE CRÊ SER 2027!* Oi, {nome}! Chamada geral para o *Futebol Feminino (Casadas × Solteiras)* no *Campo de Futebol e espaço gramado ao lado*! Bora entrar em campo! ⚽💪",
       "Vôlei Masculino": "📣 *MEGAFONE CRÊ SER 2027!* Fala, {nome}! Vai começar o *Vôlei Masculino* no *Campo de Futebol e espaço gramado ao lado*! Vem formar sua equipe! 🏐⚡",
       "Vôlei Feminino": "📣 *MEGAFONE CRÊ SER 2027!* Oi, {nome}! Chamada para o *Vôlei Feminino (Casadas × Solteiras)* no *Campo de Futebol e espaço gramado ao lado*! Te esperamos lá! 🏐🔥",
-      "Golzinho Infantil": "📣 *MEGAFONE CROSS & ESPORTES!* Olá! Chamada para o *Golzinho Infantil (0–11 anos)* no *Campo de Futebol e espaço gramado ao lado*! Traga a criança com tênis e garrafinha de água. 🧒⚽",
+      "Golzinho Infantil": "📣 *MEGAFONE CROSS & ESPORTES!* Olá! Chamada para o *Golzinho Infantil em Dupla (0–11 anos)* no *Campo de Futebol e espaço gramado ao lado*! Tem medalha e foto com troféu simbólico para a dupla vencedora! 🧒⚽",
       "Queimada": "📣 *MEGAFONE CRÊ SER 2027!* Ei, {nome}! A *Queimada (Solteiras × Casadas)* vai começar no *Campo de Futebol e espaço gramado ao lado*! Corre pra lá! 🔥",
       "Atletismo": "📣 *MEGAFONE CRÊ SER 2027!* Olá, {nome}! Vai começar o *Atletismo* no *Campo de Futebol e espaço gramado ao lado*! Venha participar ou torcer! 🏃‍♂️🏅",
       "Totó": "📣 *TORNEIO DE TOTÓ!* Fala, {nome}! O torneio de *Totó (Pebolim)* está começando no *Espaço atrás do Check-in*! Garanta sua dupla! 🎯",
-      "Dominó": "📣 *TORNEIO DE DOMINÓ!* Olá, {nome}! Começa logo após o culto o *Torneio de Dominó* no *Espaço da Cantina*! 🀱",
+      "Dominó": "📣 *TORNEIO DE DOMINÓ!* Olá, {nome}! Começa agora à tarde o *Torneio de Dominó em Duplas* no *Espaço da Cantina*! A dupla vencedora ganha um voucher na Cantina + foto com troféu simbólico! 🀱🏆",
       "Ping-pong": "📣 *TORNEIO DE PING-PONG!* Fala, {nome}! O torneio de *Ping-pong* começa às 13h45 no *Espaço atrás do Check-in*! 🏓",
       "Gincanas Bíblicas": "📣 *GINCANA BÍBLICA PRÉ-CULTO!* Olá, {nome}! Em 10 min no *Auditório Principal* tem *Esgrima Bíblica e Desafios* valendo chocolates e vouchers da Cantina! 📖🍫",
       "Geral": "📣 *AVISO ESPORTES CRÊ SER 2027!* Olá, {nome}! Confira a programação de {modalidade} ({horario}) em {local}. Vem participar! 🏆"
@@ -633,18 +633,85 @@
     return st;
   }
 
+
+  function migrateRulesV9(st) {
+    if (!st || st.rulesMigratedV9) return st;
+    if (Array.isArray(st.prog)) {
+      st.prog = st.prog.map(p => {
+        if (!p) return p;
+        const np = { ...p };
+        if (np.id === "p2") {
+          np.titulo = "Golzinho Infantil (CROSS · Em Dupla)";
+          np.obs = "Em dupla (0 a 11 anos) · Medalha para a dupla vencedora + Troféu simbólico para foto (retorna à IBCT).";
+        }
+        if (np.id === "p5") {
+          np.turno = "Tarde";
+          if (np.hora === "21:30") np.hora = "15:00";
+          np.titulo = "Torneio de Dominó (Duplas)";
+          np.local = "Espaço da Cantina";
+          np.obs = "Realizado à tarde no Espaço da Cantina · Dupla vencedora ganha voucher na Cantina + foto com Troféu simbólico.";
+        }
+        if (np.id === "p13" && np.obs === "Finais e entrega de medalhas.") {
+          np.obs = "Finais, medalhas e Troféu simbólico para foto (Futebol Feminino).";
+        }
+        return np;
+      });
+    }
+    if (Array.isArray(st.mods)) {
+      st.mods = st.mods.map(m => {
+        if (!m) return m;
+        const nm = { ...m };
+        if (nm.id === "m2") nm.obs = "Troféu simbólico (foto) + medalhas para 1º e 2º lugares.";
+        if (nm.id === "m5") {
+          nm.formato = "Em dupla · Crianças 0–11 anos (CROSS)";
+          nm.obs = "Em dupla · Medalha para a dupla vencedora + Troféu simbólico para foto.";
+        }
+        if (nm.id === "m9") {
+          nm.formato = "Torneio em Duplas (Tarde)";
+          nm.local = "Espaço da Cantina";
+          nm.obs = "À tarde no Espaço da Cantina · Dupla vencedora ganha voucher na Cantina + foto com Troféu simbólico.";
+        }
+        return nm;
+      });
+    }
+    if (Array.isArray(st.podium)) {
+      st.podium = st.podium.map(pd => {
+        if (!pd) return pd;
+        const npd = { ...pd };
+        if (npd.id === "pd2" || npd.id === "pd5" || npd.id === "pd7") {
+          npd.temTrofeu = true;
+          if (!npd.trofeuStatus || npd.trofeuStatus === "—") npd.trofeuStatus = "Com a Igreja (para foto)";
+        }
+        if (npd.id === "pd5" && npd.mod === "Golzinho Infantil (CROSS)") npd.mod = "Golzinho Infantil (CROSS · Em Dupla)";
+        if (npd.id === "pd7" && npd.mod === "Dominó") npd.mod = "Dominó (Duplas · Voucher Cantina)";
+        return npd;
+      });
+    }
+    const defTpls = DEFAULT_STATE().msgTemplates;
+    if (st.msgTemplates) {
+      if (st.msgTemplates["Dominó"] && st.msgTemplates["Dominó"].includes("logo após o culto")) {
+        st.msgTemplates["Dominó"] = defTpls["Dominó"];
+      }
+      if (st.msgTemplates["Golzinho Infantil"] && !st.msgTemplates["Golzinho Infantil"].includes("Dupla")) {
+        st.msgTemplates["Golzinho Infantil"] = defTpls["Golzinho Infantil"];
+      }
+    }
+    st.rulesMigratedV9 = true;
+    return st;
+  }
+
   function loadLocalState() {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         const def = DEFAULT_STATE();
-        return migrateLocationsV8({
+        return migrateRulesV9(migrateLocationsV8({
           ...def, ...parsed,
           creds: { ...def.creds, ...(parsed.creds || {}) },
           msgTemplates: { ...def.msgTemplates, ...(parsed.msgTemplates || {}) },
           calledMap: parsed.calledMap || {}
-        });
+        }));
       }
     } catch (_) {}
     return DEFAULT_STATE();
@@ -726,13 +793,13 @@
         const stRow = cfgRes.data.find(r => r.id === STATE_DOC_ID);
         if (stRow && stRow.dados) {
           const def = DEFAULT_STATE();
-          const wasMigrated = !!stRow.dados.locMigratedV8;
-          state = migrateLocationsV8({
+          const wasMigrated = !!stRow.dados.locMigratedV8 && !!stRow.dados.rulesMigratedV9;
+          state = migrateRulesV9(migrateLocationsV8({
             ...def, ...stRow.dados,
             creds: { ...def.creds, ...(stRow.dados.creds || {}) },
             msgTemplates: { ...def.msgTemplates, ...(stRow.dados.msgTemplates || {}) },
             calledMap: stRow.dados.calledMap || {}
-          });
+          }));
           saveLocalState();
           if (!wasMigrated) { saveStateCloud(); }
         }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Esportes, Competições &amp; Gincanas — Retiro CRÊ SER 2027 | IBCT</title>
+  <title>Esportes &amp; Competições — Retiro CRÊ SER 2027 | IBCT</title>
   <meta name="theme-color" content="#d4511a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -468,7 +468,7 @@
       <div class="brand">
         <div class="brand-ico">🏆</div>
         <div>
-          <h1>Esportes, Competições &amp; Gincanas</h1>
+          <h1>Esportes &amp; Competições</h1>
           <p>Retiro Espiritual 2027 · <strong>CRÊ SER</strong> (Ano do Crescimento) · IBCT</p>
           <p class="hero-verse">“Seguindo a verdade em amor, cresçamos em tudo naquele que é a cabeça, Cristo.” — <strong style="font-style:normal">Efésios 4.15 (NAA)</strong></p>
         </div>
@@ -518,7 +518,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Gincanas — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v18</b> (17/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Competições — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v19</b> (18/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -574,23 +574,20 @@
   ];
   const REG_MODALIDADES = [
     "Futebol Masculino", "Futebol Feminino", "Vôlei Masculino", "Vôlei Feminino",
-    "Golzinho Infantil", "Queimada", "Atletismo", "Totó", "Dominó", "Ping-pong", "Gincanas Bíblicas"
+    "Golzinho Infantil", "Queimada", "Atletismo", "Totó", "Dominó", "Ping-pong"
   ];
 
   const DEFAULT_STATE = () => ({
     creds: { user: "esportes", pass: "cre2027" },
     updatedAt: 0,
     prog: [
-      { id: "p1", dia: "SAB", turno: "Manhã", hora: "09:00", titulo: "Gincanas Bíblicas — Abertura & Pós-Culto", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "Dinâmicas rápidas com brindes, chocolates e vouchers da Cantina." },
       { id: "p2", dia: "SAB", turno: "Tarde", hora: "14:00 – 16:00", titulo: "Golzinho Infantil (CROSS · Em Dupla)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Em dupla (0 a 11 anos) · Medalha para a dupla vencedora + Troféu simbólico para foto (retorna à IBCT)." },
       { id: "p3", dia: "SAB", turno: "Tarde", hora: "16:00", titulo: "Futebol de Casais", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Integração descontraída para casais." },
-      { id: "p4", dia: "SAB", turno: "Pré-Culto", hora: "19:15", titulo: "Esgrima Bíblica & Complete o Versículo", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "15 min antes do culto · Brindes e vouchers da Cantina." },
       { id: "p5", dia: "SAB", turno: "Tarde", hora: "15:00", titulo: "Torneio de Dominó (Duplas)", local: "Espaço da Cantina", cat: "Torneio", status: "soon", obs: "Realizado à tarde no Espaço da Cantina · Dupla vencedora ganha voucher na Cantina + foto com Troféu simbólico." },
       { id: "p6", dia: "DOM", turno: "Tarde", hora: "14:30 – 15:00", titulo: "Atletismo (Provas Rápidas)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Corridas por faixa etária · Medalhas 1º, 2º e 3º." },
       { id: "p7", dia: "DOM", turno: "Tarde", hora: "15:00 – 16:00", titulo: "Queimada (Solteiras × Casadas)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Equipes Solteiras × Casadas e juvenil." },
       { id: "p8", dia: "DOM", turno: "Tarde", hora: "16:10", titulo: "Futebol Masculino (Casados × Solteiros)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Medalhas para os atletas + Troféu simbólico para foto (retorna à IBCT)." },
       { id: "p9", dia: "DOM", turno: "Tarde", hora: "16:10", titulo: "Vôlei Feminino (Casadas × Solteiras)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Medalhas para as vencedoras." },
-      { id: "p10", dia: "DOM", turno: "Pré-Culto", hora: "19:15", titulo: "Cite o Versículo Lido — Gincana Relâmpago", local: "Auditório Principal", cat: "Gincana", status: "soon", obs: "Chocolates e vouchers da Cantina na hora." },
       { id: "p11", dia: "SEG", turno: "Tarde", hora: "13:45", titulo: "Torneio de Ping-pong", local: "Espaço atrás do Check-in", cat: "Torneio", status: "soon", obs: "Eliminatória simples · Medalhas 1º, 2º e 3º." },
       { id: "p12", dia: "SEG", turno: "Tarde", hora: "15:00", titulo: "Torneio de Totó (Pebolim)", local: "Espaço atrás do Check-in", cat: "Torneio", status: "soon", obs: "Duplas sorteadas ou formadas na hora." },
       { id: "p13", dia: "SEG", turno: "Tarde", hora: "16:00", titulo: "Vôlei Masculino & Futebol Feminino (Casadas × Solteiras)", local: "Campo de Futebol e espaço gramado ao lado", cat: "Esporte", status: "soon", obs: "Finais, medalhas e Troféu simbólico para foto (Futebol Feminino)." },
@@ -607,11 +604,6 @@
       { id: "m8", nome: "Totó (Pebolim)", formato: "Torneio em Duplas", tipo: "Torneio de Salão", local: "Espaço atrás do Check-in", regKey: "Totó", equipes: [], obs: "Chaveamento rápido na segunda 15h." },
       { id: "m9", nome: "Dominó", formato: "Torneio em Duplas (Tarde)", tipo: "Torneio de Salão", local: "Espaço da Cantina", regKey: "Dominó", equipes: [], obs: "À tarde no Espaço da Cantina · Dupla vencedora ganha voucher na Cantina + foto com Troféu simbólico." },
       { id: "m10", nome: "Ping-pong", formato: "Torneio Individual", tipo: "Torneio de Salão", local: "Espaço atrás do Check-in", regKey: "Ping-pong", equipes: [], obs: "Segunda-feira às 13h45." }
-    ],
-    gincanas: [
-      { id: "g1", nome: "Esgrima Bíblica", turno: "Sábado · Pré-Culto (19h15)", animadores: "Equipe Esportes & Gincanas", premio: "Chocolates + Voucher Cantina", desc: "Quem abrir mais rápido a referência bíblica anunciada no telão.", ganhadores: "" },
-      { id: "g2", nome: "Complete o Versículo", turno: "Domingo · Pré-Culto (19h15)", animadores: "Vítor, Alisson, Wellington e Leo", premio: "Brindes & Chocolates", desc: "Leitura do início do versículo — ganha quem completar primeiro no microfone.", ganhadores: "" },
-      { id: "g3", nome: "Cite o Versículo Lido", turno: "Segunda · Pré-Culto (19h15)", animadores: "Equipe Esportes & Gincanas", premio: "Vouchers da Cantina + Brindes", desc: "Desafio rápido sobre o versículo tema (Efésios 4.15) e passagens dos cultos.", ganhadores: "" }
     ],
     podium: [
       { id: "pd1", mod: "Futebol Masculino (Casados × Solteiros)", p1: "", p2: "", p3: "", temTrofeu: true, trofeuStatus: "Com a Igreja (para foto)", medEntregue: false },
@@ -634,7 +626,6 @@
       "Totó": "📣 *TORNEIO DE TOTÓ!* Fala, {nome}! O torneio de *Totó (Pebolim)* está começando no *Espaço atrás do Check-in*! Garanta sua dupla! 🎯",
       "Dominó": "📣 *TORNEIO DE DOMINÓ!* Olá, {nome}! Começa agora à tarde o *Torneio de Dominó em Duplas* no *Espaço da Cantina*! A dupla vencedora ganha um voucher na Cantina + foto com troféu simbólico! 🀱🏆",
       "Ping-pong": "📣 *TORNEIO DE PING-PONG!* Fala, {nome}! O torneio de *Ping-pong* começa às 13h45 no *Espaço atrás do Check-in*! 🏓",
-      "Gincanas Bíblicas": "📣 *GINCANA BÍBLICA PRÉ-CULTO!* Olá, {nome}! Em 10 min no *Auditório Principal* tem *Esgrima Bíblica e Desafios* valendo chocolates e vouchers da Cantina! 📖🍫",
       "Geral": "📣 *AVISO ESPORTES CRÊ SER 2027!* Olá, {nome}! Confira a programação de {modalidade} ({horario}) em {local}. Vem participar! 🏆"
     },
     communityLink: DEFAULT_COMM_LINK,
@@ -985,7 +976,6 @@
     const tabs = [
       { k: "prog", ico: "📅", lbl: "Programação", cnt: state.prog.length },
       { k: "mods", ico: "⚽", lbl: "Modalidades & Torneios", cnt: state.mods.length },
-      { k: "ginc", ico: "📖", lbl: "Gincanas Bíblicas", cnt: state.gincanas.length },
       { k: "pod", ico: "🏆", lbl: "Podium", cnt: state.podium.length },
       { k: "mega", ico: "📣", lbl: isTeam ? "Megafone Digital" : "🔒 Megafone Equipe", cnt: participants.filter(p => p.wa).length },
       { k: "rot", ico: "📋", lbl: isTeam ? "Roteiros Equipe (v3)" : "📖 Como Funciona", cnt: 2 }
@@ -1317,7 +1307,6 @@
       else if (tit.includes("totó") || tit.includes("toto")) target.esp = "Totó";
       else if (tit.includes("dominó") || tit.includes("domino")) target.esp = "Dominó";
       else if (tit.includes("ping-pong") || tit.includes("ping pong")) target.esp = "Ping-pong";
-      else if (tit.includes("gincana")) target.esp = "Gincanas Bíblicas";
     }
     if (tit.includes("masculino")) target.sexo = "M";
     else if (tit.includes("feminino")) target.sexo = "F";
@@ -1432,7 +1421,7 @@
       <div class="card">
         <div class="sec-hdr">
           <div>
-            <h2>📅 Programação Geral de Esportes &amp; Gincanas</h2>
+            <h2>📅 Programação Geral de Esportes &amp; Competições</h2>
             <div class="mu">Grade dinâmica do Retiro CRÊ SER 2027 · Acompanhe os horários e chamadas ao vivo.</div>
           </div>
           ${isTeam ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-act="openRoteiros">📖 Roteiros &amp; Filtros</button><button type="button" class="pri" data-act="newProg">＋ Nova Atividade</button><button type="button" data-act="exitTeam">✕ Fechar Edição</button></div>` : ""}
@@ -1510,37 +1499,6 @@
               </div>
             </div>`;
           }).join("")}
-        </div>
-      </div>`;
-  }
-
-  function renderGincanas() {
-    return `
-      <div class="card">
-        <div class="sec-hdr">
-          <div>
-            <h2>📖 Gincanas Bíblicas Dinâmicas (Pré-Culto no Auditório)</h2>
-            <div class="mu">Dinâmicas curtas antes dos cultos com animação dos líderes · Premiação com <b>brindes, chocolates e vouchers da Cantina</b> (sem medalhas/troféus).</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">${isTeam ? `<button type="button" class="pri" data-act="newGinc">＋ Nova Gincana</button>` : ""}<button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
-        </div>
-        <div class="grid">
-          ${state.gincanas.map(g => `
-            <div class="card" style="margin-bottom:0;border-left:5px solid var(--gold)">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                <span class="st st-call">🍫 ${esc(g.premio)}</span>
-                <span class="mu" style="font-weight:700">${esc(g.turno)}</span>
-              </div>
-              <h3 style="margin:8px 0 4px;font-size:17px">${esc(g.nome)}</h3>
-              <div class="mu"><b>Animadores:</b> ${esc(g.animadores)}</div>
-              <p style="margin:6px 0;font-size:13px">${esc(g.desc)}</p>
-              ${g.ganhadores ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--ok-bg);font-size:12.5px"><b>🎉 Ganhadores:</b> ${esc(g.ganhadores)}</div>` : ""}
-              ${isTeam ? `<div style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
-                <button type="button" data-act="editGinc" data-id="${g.id}" style="padding:5px 10px;font-size:12px">✏️ Editar / Ganhadores</button>
-                <button type="button" class="dng" data-act="delGinc" data-id="${g.id}" style="padding:5px 10px;font-size:12px">🗑️</button>
-              </div>` : ""}
-            </div>
-          `).join("")}
         </div>
       </div>`;
   }
@@ -1888,7 +1846,7 @@
                 <tr><td><b>Campo de Futebol e espaço gramado ao lado</b></td><td>Futebol Masc. e Fem. (Casados × Solteiros), Futebol de Casais, Vôlei Masc. e Fem., Golzinho Infantil (CROSS em dupla), Queimada (Solteiras × Casadas) e Atletismo</td><td>Tardes de Sábado, Domingo e Segunda (a partir das 14h). Medalhas de 1º/2º/3º + Troféu simbólico para foto (Futebol Masc./Fem. e Golzinho Infantil).</td></tr>
                 <tr><td><b>Espaço da Cantina</b></td><td>Torneio de Dominó (Duplas)</td><td>À tarde. Dupla vencedora ganha <b>1 Voucher na Cantina</b> + foto com Troféu simbólico.</td></tr>
                 <tr><td><b>Espaço atrás do Check-in</b></td><td>Ping-pong (Individual) e Totó / Pebolim (Duplas)</td><td>Segunda-feira à tarde: <b>13h45</b> Ping-pong · <b>15h00</b> Totó. Medalhas de 1º, 2º e 3º lugares.</td></tr>
-                <tr><td><b>Auditório Principal</b></td><td>Gincanas Bíblicas (Esgrima Bíblica, Complete o Versículo, Cite o Versículo Lido) e Podium Oficial</td><td>Gincanas: Pré-culto (<b>19h15</b>) com chocolates, brindes e vouchers. Podium Oficial: <b>Terça-feira às 10h30</b>.</td></tr>
+                <tr><td><b>Auditório Principal</b></td><td>Podium Oficial &amp; Entrega de Medalhas</td><td>Podium Oficial: <b>Terça-feira às 10h30</b> com fotos oficiais e entrega de medalhas.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1902,7 +1860,7 @@
             <div><b>1. Entrar na Comunidade WhatsApp:</b> toque em <b>💬 Entrar na Comunidade</b> no topo do app e acompanhe principalmente o canal <b>★ AVISOS</b> (fixado no topo).</div>
             <div><b>2. Configurar 🎯 Meus Avisos:</b> escolha sua faixa etária, sexo, estado civil e suas modalidades no topo para receber apenas as chamadas ao vivo dos seus jogos. Use <b>🔔 Testar Som &amp; Vibração</b> para garantir o alerta.</div>
             <div><b>3. Instalar o App na tela inicial:</b> toque em <b>Instalar App</b> (ou "Adicionar à tela de início" no navegador) para consultar horários e pódio mesmo com sinal fraco no Sítio Quinca Donna.</div>
-            <div><b>4. Conferir os 4 Locais Oficiais:</b> <i>Campo de Futebol e espaço gramado ao lado</i> · <i>Espaço da Cantina</i> (Dominó) · <i>Espaço atrás do Check-in</i> (Ping-pong 13h45 e Totó 15h00 na segunda) · <i>Auditório Principal</i> (Gincanas pré-culto 19h15 e Podium na terça 10h30).</div>
+            <div><b>4. Conferir os 4 Locais Oficiais:</b> <i>Campo de Futebol e espaço gramado ao lado</i> · <i>Espaço da Cantina</i> (Dominó) · <i>Espaço atrás do Check-in</i> (Ping-pong 13h45 e Totó 15h00 na segunda) · <i>Auditório Principal</i> (Podium na terça 10h30).</div>
           </div>
         </div>
       `;
@@ -1934,7 +1892,7 @@
               <span class="prog-time">PDF OFICIAL · 2 PÁGINAS · IDV</span>
               <span class="st st-live">v3 Atualizado</span>
             </div>
-            <div class="prog-title">📄 Roteiro da Equipe de Esportes &amp; Gincanas (v3)</div>
+            <div class="prog-title">📄 Roteiro da Equipe de Esportes &amp; Competições (v3)</div>
             <div class="mu">Procedimentos de disparo, regras de AVISOS / GERAL / Outros Grupos, comportamento dos filtros e grade de locais.</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
               <a class="bt pri" href="./roteiro_equipe_esportes.pdf" target="_blank" rel="noopener">👁️ Abrir PDF</a>
@@ -1975,7 +1933,6 @@
     const m = $("#appMain");
     if (curTab === "prog") m.innerHTML = renderProg();
     else if (curTab === "mods") m.innerHTML = renderMods();
-    else if (curTab === "ginc") m.innerHTML = renderGincanas();
     else if (curTab === "pod") m.innerHTML = renderPodium();
     else if (curTab === "mega") m.innerHTML = renderMega();
     else if (curTab === "rot") m.innerHTML = renderRoteiros();
@@ -2012,14 +1969,14 @@
       } catch (_) { toast("Não foi possível copiar."); }
     };
     $("#btnShareQr").onclick = async () => {
-      const shareText = "🏆 Confira a programação ao vivo, modalidades, gincanas bíblicas e o pódio do Retiro CRÊ SER 2027 (IBCT): " + appUrl;
+      const shareText = "🏆 Confira a programação ao vivo, modalidades, torneios e o pódio do Retiro CRÊ SER 2027 (IBCT): " + appUrl;
       try {
         const resp = await fetch("./qrcode-esportes.png");
         const blob = await resp.blob();
         const file = new File([blob], "qrcode-esportes-retiro-2027.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: "Esportes & Gincanas — Retiro CRÊ SER 2027",
+            title: "Esportes & Competições — Retiro CRÊ SER 2027",
             text: shareText,
             files: [file]
           });
@@ -2115,7 +2072,7 @@
               <div><b>1. Entrar na Comunidade WhatsApp:</b> toque em <b>💬 Entrar na Comunidade</b> no topo do app e acompanhe principalmente o canal <b>★ AVISOS</b> (fixado no topo).</div>
               <div><b>2. Configurar 🎯 Meus Avisos:</b> escolha seu perfil e suas modalidades no topo para receber apenas as chamadas ao vivo dos seus jogos. Use <b>🔔 Testar Som &amp; Vibração</b> para garantir o alerta.</div>
               <div><b>3. Instalar o App na tela inicial:</b> toque em <b>Instalar App</b> (ou "Adicionar à tela de início" no navegador) para consultar horários e pódio mesmo com sinal fraco no sítio.</div>
-              <div><b>4. Conferir os 4 Locais Oficiais:</b> <i>Campo de Futebol e espaço gramado ao lado</i> · <i>Espaço da Cantina</i> (Dominó) · <i>Espaço atrás do Check-in</i> (Ping-pong 13h45 e Totó 15h00 na segunda) · <i>Auditório Principal</i> (Gincanas pré-culto 19h15 e Podium na terça 10h30).</div>
+              <div><b>4. Conferir os 4 Locais Oficiais:</b> <i>Campo de Futebol e espaço gramado ao lado</i> · <i>Espaço da Cantina</i> (Dominó) · <i>Espaço atrás do Check-in</i> (Ping-pong 13h45 e Totó 15h00 na segunda) · <i>Auditório Principal</i> (Podium na terça 10h30).</div>
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg)">
@@ -2156,7 +2113,7 @@
   function showLoginModal() {
     openModal(`
       <div class="md-hdr"><h3>🔐 Acesso Equipe de Esportes</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
-      <p class="mu" style="margin-top:0">Login exclusivo dos líderes de Esportes, Competições e Gincanas (diferente do Painel Geral).</p>
+      <p class="mu" style="margin-top:0">Login exclusivo dos líderes de Esportes e Competições (diferente do Painel Geral).</p>
       <div style="display:flex;flex-direction:column;gap:10px">
         <label class="fld">Usuário<input id="lgUser" placeholder="esportes" autocomplete="username"></label>
         <label class="fld">Senha / PIN<input id="lgPass" type="password" placeholder="•••••••" autocomplete="current-password"></label>
@@ -2192,7 +2149,7 @@
         <label class="fld">Título da Atividade<input id="epTit" value="${esc(it.titulo)}" placeholder="Ex.: Vôlei Feminino Casadas × Solteiras"></label>
         <div class="row">
           <label class="fld">Local<input id="epLoc" value="${esc(it.local)}" placeholder="Quadra / Campo / Auditório"></label>
-          <label class="fld">Categoria<select id="epCat">${["Esporte", "Torneio", "Gincana", "Podium"].map(c => `<option ${it.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+          <label class="fld">Categoria<select id="epCat">${["Esporte", "Torneio", "Podium"].map(c => `<option ${it.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
         </div>
         <label class="fld">Observações<textarea id="epObs" rows="2">${esc(it.obs || "")}</textarea></label>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button type="button" class="pri" id="btnSaveProg" style="flex:1">💾 Salvar na Programação</button><button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
@@ -2264,43 +2221,6 @@
       render();
       await saveStateCloud();
       toast("Modalidade salva!");
-    };
-  }
-
-  function showGincModal(item = null) {
-    const it = item || { id: "", nome: "", turno: "Pré-Culto (19h15)", animadores: "Equipe Esportes & Gincanas", premio: "Chocolates + Vouchers Cantina", desc: "", ganhadores: "" };
-    openModal(`
-      <div class="md-hdr"><h3>${item ? "✏️ Editar Gincana Bíblica" : "＋ Nova Gincana Bíblica"}</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <label class="fld">Nome da Gincana<input id="egNome" value="${esc(it.nome)}" placeholder="Ex.: Esgrima Bíblica"></label>
-        <div class="row">
-          <label class="fld">Momento / Turno<input id="egTurno" value="${esc(it.turno)}"></label>
-          <label class="fld">Brinde / Premiação<input id="egPremio" value="${esc(it.premio)}"></label>
-        </div>
-        <label class="fld">Animadores<input id="egAnim" value="${esc(it.animadores)}"></label>
-        <label class="fld">Como funciona<textarea id="egDesc" rows="2">${esc(it.desc || "")}</textarea></label>
-        <label class="fld">Ganhadores (para registro na hora)<input id="egGan" value="${esc(it.ganhadores || "")}" placeholder="Ex.: Maria (voucher), João (chocolate)"></label>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><button type="button" class="pri" id="btnSaveGinc" style="flex:1">💾 Salvar Gincana</button><button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button></div>
-      </div>
-    `);
-    $("#btnSaveGinc").onclick = async () => {
-      const nome = $("#egNome").value.trim();
-      if (!nome) return toast("Informe o nome.");
-      const obj = {
-        id: it.id || uid("g"),
-        nome,
-        turno: $("#egTurno").value.trim(),
-        premio: $("#egPremio").value.trim() || "Brindes",
-        animadores: $("#egAnim").value.trim(),
-        desc: $("#egDesc").value.trim(),
-        ganhadores: $("#egGan").value.trim()
-      };
-      if (it.id) state.gincanas = state.gincanas.map(x => x.id === it.id ? obj : x);
-      else state.gincanas.push(obj);
-      closeModal();
-      render();
-      await saveStateCloud();
-      toast("Gincana salva!");
     };
   }
 
@@ -2572,9 +2492,6 @@
         render();
       };
     }
-    else if (act === "newGinc") showGincModal();
-    else if (act === "editGinc") showGincModal(state.gincanas.find(x => x.id === id));
-    else if (act === "delGinc") { state.gincanas = state.gincanas.filter(x => x.id !== id); render(); saveStateCloud(); }
     else if (act === "newPod") showPodModal();
     else if (act === "editPod") showPodModal(state.podium.find(x => x.id === id));
     else if (act === "togMed") { state.podium = state.podium.map(x => x.id === id ? { ...x, medEntregue: !x.medEntregue } : x); render(); saveStateCloud(); }

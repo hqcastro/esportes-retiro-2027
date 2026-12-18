@@ -1,7 +1,7 @@
 {
-  "name": "Esportes, Competições & Gincanas — Retiro CRÊ SER 2027 (IBCT)",
+  "name": "Esportes & Competições — Retiro CRÊ SER 2027 (IBCT)",
   "short_name": "Esportes IBCT",
-  "description": "Programação esportiva, modalidades, gincanas bíblicas, pódio e megafone digital do Retiro Espiritual 2027 — IBCT",
+  "description": "Programação esportiva, modalidades, torneios, pódio e megafone digital do Retiro Espiritual 2027 — IBCT",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

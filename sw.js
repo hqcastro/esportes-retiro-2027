@@ -1,4 +1,4 @@
-const CACHE_NAME = "esportes-retiro-v18-2026-12-17";
+const CACHE_NAME = "esportes-retiro-v19-2026-12-18";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",

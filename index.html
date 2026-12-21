@@ -518,7 +518,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Competições — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v20</b> (21/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Competições — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v22</b> (21/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -536,7 +536,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v18";
+  const APP_VER = "v22";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -547,6 +547,7 @@
   const SB_KEY = "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E";
   const STATE_DOC_ID = "esp-state";
   const DEFAULT_COMM_LINK = "https://chat.whatsapp.com/EcQDlec3peK608acMrwWus?s=cl&p=a&iam=2";
+  const DEFAULT_COMM_WELCOME_TPL = "Olá {nome}! {saudacao}! Obrigado por se cadastrar na Comunidade de Esportes do Retiro Espiritual da IBCT 2027 para receber as comunicações da Equipe de Esportes e Competições!";
   const DISMISS_ALERT_KEY = "esp_retiro_dismiss_alert_v1";
   const PROFILE_KEY = "esp_retiro_my_profile_v1";
   const TAB_SENDER_ID = "tab_" + Math.random().toString(36).slice(2, 10);
@@ -629,6 +630,9 @@
       "Geral": "📣 *AVISO ESPORTES CRÊ SER 2027!* Olá, {nome}! Confira a programação de {modalidade} ({horario}) em {local}. Vem participar! 🏆"
     },
     communityLink: DEFAULT_COMM_LINK,
+    commWelcomeTpl: DEFAULT_COMM_WELCOME_TPL,
+    commQueue: [],
+    commSent: [],
     liveAlerts: [],
     liveClearedAt: 0,
     groupLinks: {},
@@ -646,6 +650,8 @@
   let sbClient = null;
   let rtChannel = null;
   let liveDraft = { title: "📣 Chamada ao Vivo!", msg: "", chime: true };
+  let filaSel = new Set();
+  let filaImportReport = null;
   let deferredPrompt = null;
 
   const $ = s => document.querySelector(s);
@@ -788,6 +794,9 @@
           creds: { ...def.creds, ...(parsed.creds || {}) },
           msgTemplates: { ...def.msgTemplates, ...(parsed.msgTemplates || {}) },
           communityLink: parsed.communityLink !== undefined ? parsed.communityLink : DEFAULT_COMM_LINK,
+          commWelcomeTpl: parsed.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL,
+          commQueue: Array.isArray(parsed.commQueue) ? parsed.commQueue : [],
+          commSent: Array.isArray(parsed.commSent) ? parsed.commSent.slice(0, 1000) : [],
           liveAlerts: Array.isArray(parsed.liveAlerts) ? parsed.liveAlerts.slice(0, 15) : [],
           groupLinks: { ...(def.groupLinks || {}), ...(parsed.groupLinks || {}) },
           calledMap: parsed.calledMap || {}
@@ -879,6 +888,9 @@
             creds: { ...def.creds, ...(stRow.dados.creds || {}) },
             msgTemplates: { ...def.msgTemplates, ...(stRow.dados.msgTemplates || {}) },
             communityLink: stRow.dados.communityLink !== undefined ? stRow.dados.communityLink : DEFAULT_COMM_LINK,
+            commWelcomeTpl: stRow.dados.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL,
+            commQueue: Array.isArray(stRow.dados.commQueue) ? stRow.dados.commQueue : [],
+            commSent: Array.isArray(stRow.dados.commSent) ? stRow.dados.commSent.slice(0, 1000) : [],
             liveAlerts: Array.isArray(stRow.dados.liveAlerts) ? stRow.dados.liveAlerts.slice(0, 15) : [],
             groupLinks: { ...(def.groupLinks || {}), ...(stRow.dados.groupLinks || {}) },
             calledMap: stRow.dados.calledMap || {}
@@ -978,6 +990,7 @@
       { k: "mods", ico: "⚽", lbl: "Modalidades & Torneios", cnt: state.mods.length },
       { k: "pod", ico: "🏆", lbl: "Podium", cnt: state.podium.length },
       { k: "mega", ico: "📣", lbl: isTeam ? "Megafone Digital" : "🔒 Megafone Equipe", cnt: participants.filter(p => p.wa).length },
+      { k: "fila", ico: "📬", lbl: isTeam ? "Fila de Envio" : "🔒 Fila de Envio", cnt: (state.commQueue || []).length },
       { k: "rot", ico: "📋", lbl: isTeam ? "Roteiros Equipe (v3)" : "📖 Como Funciona", cnt: 2 }
     ];
     $("#navTabs").innerHTML = tabs.map(t =>
@@ -1762,6 +1775,323 @@
       </div>`;
   }
 
+  function getSaudacaoHorario() {
+    const h = new Date().getHours();
+    if (h < 12) return "Bom dia";
+    if (h < 18) return "Boa tarde";
+    return "Boa noite";
+  }
+
+  function formatCommWelcomeMsg(nome, tplOverride) {
+    const tpl = String(tplOverride !== undefined ? tplOverride : (state.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL));
+    const cleanName = String(nome || "irmão(ã)").trim() || "irmão(ã)";
+    return tpl
+      .replace(/\{nome\}/g, cleanName)
+      .replace(/\{saudacao\}/g, getSaudacaoHorario());
+  }
+
+  function fmtDateTimeShort(ts) {
+    if (!ts) return "—";
+    try {
+      return new Date(ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } catch (_) { return "—"; }
+  }
+
+  function enqueueCommParticipant(item) {
+    if (!Array.isArray(state.commQueue)) state.commQueue = [];
+    const wa = fone(item.wa || item.telRaw || "");
+    if (!wa) return false;
+    const exists = state.commQueue.some(q => q.wa === wa);
+    if (exists) return false;
+    state.commQueue.unshift({
+      id: uid("cq"),
+      pid: item.pid || null,
+      nome: String(item.nome || "").trim(),
+      telRaw: fmtFone(item.telRaw || wa),
+      wa,
+      esportes: Array.isArray(item.esportes) ? item.esportes : [],
+      origem: item.origem || "Cadastro Comunidade",
+      createdAt: Date.now()
+    });
+    return true;
+  }
+
+  async function markCommQueueSent(ids, via) {
+    if (!Array.isArray(state.commQueue)) state.commQueue = [];
+    if (!Array.isArray(state.commSent)) state.commSent = [];
+    const idSet = new Set(ids);
+    const moved = [];
+    const remaining = [];
+    state.commQueue.forEach(q => {
+      if (idSet.has(q.id)) {
+        moved.push({
+          ...q,
+          sentAt: Date.now(),
+          saudacao: getSaudacaoHorario(),
+          via: via || "WhatsApp (wa.me)"
+        });
+        filaSel.delete(q.id);
+      } else {
+        remaining.push(q);
+      }
+    });
+    if (!moved.length) return 0;
+    state.commQueue = remaining;
+    state.commSent = [...moved, ...state.commSent].slice(0, 1000);
+    render();
+    await saveStateCloud();
+    return moved.length;
+  }
+
+  function renderFila() {
+    if (!isTeam) {
+      return `<div class="card" style="text-align:center;padding:34px 18px">
+        <div style="font-size:42px;margin-bottom:8px">📬🔒</div>
+        <h2 style="margin:0 0 6px;color:var(--ac)">Fila de Envio — Área Exclusiva da Equipe</h2>
+        <p class="mu" style="max-width:520px;margin:0 auto 16px">Para proteger os telefones dos cadastrados na Comunidade de Esportes e liberar o disparo das boas-vindas personalizadas no WhatsApp, faça login com a senha da equipe.</p>
+        <button type="button" class="pri" id="btnUnlockFila">🔐 Entrar como Equipe de Esportes</button>
+      </div>`;
+    }
+
+    const queue = Array.isArray(state.commQueue) ? state.commQueue : [];
+    const sent = Array.isArray(state.commSent) ? state.commSent : [];
+    const qIds = new Set(queue.map(q => q.id));
+    [...filaSel].forEach(id => { if (!qIds.has(id)) filaSel.delete(id); });
+    const allSel = queue.length > 0 && queue.every(q => filaSel.has(q.id));
+    const selCount = filaSel.size;
+    const saudNow = getSaudacaoHorario();
+    const previewMsg = formatCommWelcomeMsg("Maria Clara");
+
+    return `
+      <div class="card">
+        <div class="sec-hdr">
+          <div>
+            <h2>📬 Fila de Envio — Boas-vindas Comunidade de Esportes</h2>
+            <div class="mu">Envio 100% gratuito via WhatsApp (<code>wa.me</code>) com saudação automática pelo horário (agora: <b>${esc(saudNow)}</b>).</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ok" id="btnPullRetiroToQueue">📥 Puxar Inscritos do Retiro (${participants.filter(p => p.wa).length})</button>
+            <button type="button" data-act="goHome">🏠 Fechar e Tela Principal</button>
+          </div>
+        </div>
+
+        ${filaImportReport ? `<div class="card" style="background:var(--soft);border-left:4px solid var(--ok);margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <strong>📋 Crítica da Última Importação (${fmtDateTimeShort(filaImportReport.ts)} · ${filaImportReport.totalRetiro} inscritos ativos)</strong>
+            <button type="button" id="btnCloseFilaReport" style="padding:2px 8px;font-size:12px" title="Fechar resumo">✕</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+            <span class="st ${filaImportReport.addedCount ? "st-live" : "st-soon"}">✅ ${filaImportReport.addedCount} novo(s) adicionado(s)</span>
+            <span class="st ${filaImportReport.updatedCount ? "st-call" : "st-soon"}">🔄 ${filaImportReport.updatedCount} atualizado(s)</span>
+            <span class="st ${filaImportReport.removedCount ? "st-end" : "st-soon"}">🗑️ ${filaImportReport.removedCount} removido(s) (cancelado/excluído)</span>
+            <span class="st st-soon">⏳ ${filaImportReport.alreadyQueued} já na fila</span>
+            <span class="st st-soon">📜 ${filaImportReport.alreadySent} já no histórico</span>
+            <span class="st st-soon">👨‍👩‍👧‍👦 ${filaImportReport.familyGrouped} agrupado(s) (mesmo WhatsApp familiar)</span>
+            <span class="st st-soon">📵 ${filaImportReport.noWa} sem WhatsApp válido</span>
+          </div>
+        </div>` : ""}
+
+        <div class="card" style="background:var(--soft);margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+            <strong>✉️ Mensagem Automática de Agradecimento</strong>
+            <span class="st st-live">🕒 Saudação atual: ${esc(saudNow)}</span>
+          </div>
+          <label class="fld" style="margin-bottom:8px">Modelo (use <code>{nome}</code> e <code>{saudacao}</code>)
+            <textarea id="filaTplInput" rows="2">${esc(state.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL)}</textarea>
+          </label>
+          <div class="mu" style="background:var(--card);border:1px dashed var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12.5px">
+            <b>Prévia agora:</b> ${esc(previewMsg)}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="pri" id="btnSaveFilaTpl">💾 Salvar Modelo</button>
+            <button type="button" id="btnResetFilaTpl">↺ Restaurar Padrão</button>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--soft);margin-bottom:14px">
+          <strong style="display:block;margin-bottom:8px">➕ Adicionar Participante Manualmente à Fila</strong>
+          <div class="row" style="align-items:flex-end">
+            <label class="fld" style="flex:1 1 200px">Nome do Participante
+              <input id="filaAddNome" placeholder="Ex.: João Silva">
+            </label>
+            <label class="fld" style="flex:1 1 170px">WhatsApp (com DDD)
+              <input id="filaAddTel" placeholder="Ex.: (31) 99999-9999" inputmode="tel">
+            </label>
+            <button type="button" class="ok" id="btnFilaAddManual">➕ Adicionar à Fila</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;cursor:pointer">
+              <input type="checkbox" id="chkFilaAll" ${allSel ? "checked" : ""} ${queue.length ? "" : "disabled"} style="width:auto">
+              Selecionar todos (${queue.length} pendente${queue.length === 1 ? "" : "s"})
+            </label>
+            ${selCount ? `<span class="st st-call">${selCount} selecionado(s)</span>` : ""}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${queue.length ? `<button type="button" class="pri" id="btnFilaBatchSend">🚀 ${selCount ? `Enviar Selecionados em Sequência (${selCount})` : `Enviar Fila em Sequência (${queue.length})`}</button>` : ""}
+            ${selCount ? `<button type="button" class="ok" id="btnFilaMarkSel">✓ Marcar Selecionados Enviados</button><button type="button" class="dng" id="btnFilaDelSel">🗑️ Remover Selecionados</button>` : ""}
+          </div>
+        </div>
+
+        <div class="tw" style="margin-bottom:18px">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:34px">Sel</th>
+                <th>Participante</th>
+                <th>WhatsApp</th>
+                <th>Mensagem Personalizada</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${queue.map(q => {
+                const msg = formatCommWelcomeMsg(q.nome);
+                const checked = filaSel.has(q.id);
+                return `<tr>
+                  <td><input type="checkbox" class="fila-chk" data-qsel="${esc(q.id)}" ${checked ? "checked" : ""} style="width:auto"></td>
+                  <td>
+                    <strong>${esc(q.nome)}</strong>
+                    <div class="mu">${esc(q.origem || "Comunidade")} · ${fmtDateTimeShort(q.createdAt)}</div>
+                    ${q.esportes && q.esportes.length ? `<div style="margin-top:3px">${q.esportes.map(s => `<span class="st st-soon" style="margin:1px">${esc(s)}</span>`).join("")}</div>` : ""}
+                  </td>
+                  <td>${esc(q.telRaw)}</td>
+                  <td style="max-width:300px;font-size:12px;color:var(--mu)">${esc(msg)}</td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                      <a class="bt ok" data-qsend="${esc(q.id)}" href="https://wa.me/${q.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">📲 Enviar WhatsApp</a>
+                      <button type="button" data-qmark="${esc(q.id)}" title="Marcar como enviado">✓</button>
+                      <button type="button" class="dng" data-qdel="${esc(q.id)}" title="Remover da fila">✕</button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join("") || `<tr><td colspan="5" class="mu" style="text-align:center;padding:18px">🎉 Nenhum envio pendente na fila! Novos cadastros na Comunidade aparecerão aqui automaticamente.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-hdr" style="margin-top:12px">
+          <div>
+            <h3 style="margin:0;font-size:15.5px">📜 Histórico de Envios (${sent.length})</h3>
+            <div class="mu">Registro salvo na nuvem (até 1.000 envios) de todos os agradecimentos já disparados pela equipe.${sent.length > 300 ? " Exibindo os 300 mais recentes." : ""}</div>
+          </div>
+          ${sent.length ? `<button type="button" class="dng" id="btnClearFilaHist">🧹 Limpar Histórico</button>` : ""}
+        </div>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr><th>Participante</th><th>WhatsApp</th><th>Origem</th><th>Enviado em</th><th>Reenviar</th></tr>
+            </thead>
+            <tbody>
+              ${sent.slice(0, 300).map(s => {
+                const msg = formatCommWelcomeMsg(s.nome);
+                return `<tr>
+                  <td><strong>${esc(s.nome)}</strong></td>
+                  <td>${esc(s.telRaw)}</td>
+                  <td class="mu">${esc(s.origem || "Comunidade")}</td>
+                  <td class="mu">${fmtDateTimeShort(s.sentAt)}<div style="font-size:11px">${esc(s.via || "WhatsApp")}</div></td>
+                  <td><a class="bt" style="padding:4px 9px;font-size:11.5px" href="https://wa.me/${s.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">🔁 Reenviar</a></td>
+                </tr>`;
+              }).join("") || `<tr><td colspan="5" class="mu">Nenhum envio registrado no histórico ainda.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function showJoinCommModal() {
+    const commUrl = String(state.communityLink || "").trim();
+    openModal(`
+      <div class="md-hdr"><h3>💬 Entrar na Comunidade de Esportes</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <p class="mu" style="margin:0 0 12px">Preencha rapidinho seus dados abaixo para receber as boas-vindas e comunicações da Equipe de Esportes e Competições (<b>Vítor Henrique, Wellington Silva, Wellington Borges e Alisson Borges</b>) e entrar no grupo oficial:</p>
+      <label class="fld" style="margin-bottom:8px">Seu Nome completo (ou como prefere ser chamado) *
+        <input id="jcNome" placeholder="Ex.: João Silva">
+      </label>
+      <label class="fld" style="margin-bottom:10px">Seu WhatsApp (com DDD) *
+        <input id="jcTel" placeholder="Ex.: (31) 99999-9999" inputmode="tel">
+      </label>
+      <div style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--mu);margin-bottom:6px">Modalidades de seu interesse (opcional):</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${REG_MODALIDADES.map(sp => `<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 8px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;background:var(--soft)"><input type="checkbox" class="jc-esp" value="${esc(sp)}" style="width:auto"> ${esc(sp)}</label>`).join("")}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button type="button" class="ok" id="btnConfirmJoinComm" style="padding:11px;font-size:14px">✅ Confirmar Cadastro e Entrar no WhatsApp</button>
+        ${commUrl ? `<a class="bt" href="${esc(commUrl)}" target="_blank" rel="noopener" id="btnDirectJoinComm" style="justify-content:center">Já sou cadastrado · Ir direto para o WhatsApp</a>` : ""}
+      </div>
+    `);
+    setTimeout(() => { const inp = $("#jcNome"); if (inp) inp.focus(); }, 60);
+    $("#btnConfirmJoinComm").onclick = async () => {
+      const nome = ($("#jcNome")?.value || "").trim();
+      const rawTel = ($("#jcTel")?.value || "").trim();
+      const wa = fone(rawTel);
+      if (!nome) return toast("Informe seu nome para continuar.");
+      if (!wa || wa.length < 12) return toast("Informe um WhatsApp válido com DDD.");
+      const esportes = [...document.querySelectorAll(".jc-esp:checked")].map(c => c.value);
+      enqueueCommParticipant({ nome, telRaw: rawTel, wa, esportes, origem: "Cadastro Comunidade (App)" });
+      closeModal();
+      render();
+      if (commUrl) window.open(commUrl, "_blank", "noopener");
+      await saveStateCloud();
+      toast("✅ Cadastro registrado! Bem-vindo(a) à Comunidade de Esportes!");
+    };
+    const dir = $("#btnDirectJoinComm");
+    if (dir) dir.onclick = () => closeModal();
+  }
+
+  function showBatchQueueModal(ids) {
+    const queueList = (state.commQueue || []).filter(q => ids.includes(q.id));
+    if (!queueList.length) { toast("Nenhum item pendente para enviar."); return; }
+    let idx = 0;
+    const total = queueList.length;
+
+    const renderStep = () => {
+      if (idx >= total) {
+        closeModal();
+        toast(`🎉 Fila concluída! ${total} envio(s) processado(s).`);
+        return;
+      }
+      const item = queueList[idx];
+      const msg = formatCommWelcomeMsg(item.nome);
+      const pct = Math.round((idx / total) * 100);
+      openModal(`
+        <div class="md-hdr">
+          <h3>🚀 Envio em Sequência (${idx + 1} de ${total})</h3>
+          <button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button>
+        </div>
+        <div style="height:6px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:12px">
+          <div style="height:100%;width:${pct}%;background:var(--ok);transition:width .2s"></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="font-size:16px;font-weight:800">${esc(item.nome)}</div>
+          <div class="mu">${esc(item.telRaw)} · ${esc(item.origem || "Comunidade")}</div>
+        </div>
+        <div style="background:var(--soft);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px;white-space:pre-wrap">${esc(msg)}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a class="bt ok" id="btnBatchStepSend" href="https://wa.me/${item.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="justify-content:center;padding:11px;font-size:14px">📲 Abrir WhatsApp e Avançar (${idx + 1}/${total})</a>
+          <div style="display:flex;gap:8px;justify-content:space-between">
+            <button type="button" id="btnBatchStepSkip" style="flex:1">⏭️ Pular este</button>
+            <button type="button" id="btnBatchStepClose" style="flex:1">✕ Pausar / Fechar</button>
+          </div>
+        </div>
+      `);
+      $("#btnBatchStepSend").onclick = () => {
+        markCommQueueSent([item.id], "WhatsApp (Sequência)");
+        idx++;
+        setTimeout(renderStep, 180);
+      };
+      $("#btnBatchStepSkip").onclick = () => {
+        idx++;
+        renderStep();
+      };
+      $("#btnBatchStepClose").onclick = () => closeModal();
+    };
+    renderStep();
+  }
+
   function renderRoteiros() {
     const subTabs = isTeam
       ? [
@@ -1935,6 +2265,7 @@
     else if (curTab === "mods") m.innerHTML = renderMods();
     else if (curTab === "pod") m.innerHTML = renderPodium();
     else if (curTab === "mega") m.innerHTML = renderMega();
+    else if (curTab === "fila") m.innerHTML = renderFila();
     else if (curTab === "rot") m.innerHTML = renderRoteiros();
   }
 
@@ -2294,13 +2625,202 @@
       return;
     }
 
+    const qSendBtn = e.target.closest("[data-qsend]");
+    if (qSendBtn) {
+      const qid = qSendBtn.dataset.qsend;
+      setTimeout(() => {
+        markCommQueueSent([qid], "WhatsApp (Individual)");
+        toast("📲 Enviado e movido para o Histórico!");
+      }, 200);
+      return;
+    }
+    const qMarkBtn = e.target.closest("[data-qmark]");
+    if (qMarkBtn) {
+      await markCommQueueSent([qMarkBtn.dataset.qmark], "Marcado manualmente");
+      toast("✓ Marcado como enviado!");
+      return;
+    }
+    const qDelBtn = e.target.closest("[data-qdel]");
+    if (qDelBtn) {
+      const qid = qDelBtn.dataset.qdel;
+      state.commQueue = (state.commQueue || []).filter(q => q.id !== qid);
+      filaSel.delete(qid);
+      render();
+      await saveStateCloud();
+      toast("Removido da fila.");
+      return;
+    }
+    if (e.target.id === "btnSaveFilaTpl") {
+      state.commWelcomeTpl = ($("#filaTplInput")?.value || "").trim() || DEFAULT_COMM_WELCOME_TPL;
+      render();
+      await saveStateCloud();
+      toast("💾 Modelo de boas-vindas salvo!");
+      return;
+    }
+    if (e.target.id === "btnResetFilaTpl") {
+      state.commWelcomeTpl = DEFAULT_COMM_WELCOME_TPL;
+      render();
+      await saveStateCloud();
+      toast("↺ Modelo restaurado para o padrão.");
+      return;
+    }
+    if (e.target.id === "btnFilaAddManual") {
+      const nome = ($("#filaAddNome")?.value || "").trim();
+      const rawTel = ($("#filaAddTel")?.value || "").trim();
+      const wa = fone(rawTel);
+      if (!nome) return toast("Informe o nome do participante.");
+      if (!wa || wa.length < 12) return toast("Informe um WhatsApp válido com DDD.");
+      const added = enqueueCommParticipant({ nome, telRaw: rawTel, wa, origem: "Adicionado pela Equipe" });
+      if (!added) return toast("Este WhatsApp já está pendente na fila.");
+      render();
+      await saveStateCloud();
+      toast("➕ Adicionado à Fila de Envio!");
+      return;
+    }
+    if (e.target.id === "btnCloseFilaReport") {
+      filaImportReport = null;
+      render();
+      return;
+    }
+    if (e.target.id === "btnPullRetiroToQueue") {
+      toast("⏳ Sincronizando fila e inscrições com a nuvem...");
+      await syncAll();
+      if (!Array.isArray(state.commQueue)) state.commQueue = [];
+      if (!Array.isArray(state.commSent)) state.commSent = [];
+
+      const activeByPid = new Map(participants.map(p => [p.pid, p]));
+      let addedCount = 0;
+      let updatedCount = 0;
+      let removedCount = 0;
+      let alreadyQueued = 0;
+      let alreadySent = 0;
+      let familyGrouped = 0;
+      let noWa = 0;
+
+      // 1) Limpa cancelados/excluídos e atualiza dados de pendentes que vieram da Inscrição do Retiro
+      const nextQueue = [];
+      state.commQueue.forEach(q => {
+        if (q.origem === "Inscrição Retiro" && q.pid) {
+          const p = activeByPid.get(q.pid);
+          if (!p || !p.wa || p.wa.length < 12) {
+            removedCount++;
+            filaSel.delete(q.id);
+            return;
+          }
+          const espOld = JSON.stringify([...(q.esportes || [])].sort());
+          const espNew = JSON.stringify([...(p.esportes || [])].sort());
+          const newTelRaw = fmtFone(p.telRaw || p.wa);
+          if (q.nome !== p.nome || q.wa !== p.wa || q.telRaw !== newTelRaw || espOld !== espNew) {
+            nextQueue.push({
+              ...q,
+              nome: p.nome,
+              telRaw: newTelRaw,
+              wa: p.wa,
+              esportes: Array.isArray(p.esportes) ? [...p.esportes] : []
+            });
+            updatedCount++;
+            return;
+          }
+        }
+        nextQueue.push(q);
+      });
+      state.commQueue = nextQueue;
+
+      // 2) Índices atualizados após limpeza/atualização
+      const queueWa = new Set(state.commQueue.map(q => q.wa).filter(Boolean));
+      const queuePid = new Set(state.commQueue.map(q => q.pid).filter(Boolean));
+      const sentWa = new Set(state.commSent.map(s => s.wa).filter(Boolean));
+      const sentPid = new Set(state.commSent.map(s => s.pid).filter(Boolean));
+
+      // 3) Avalia cada participante ativo do Retiro
+      participants.forEach(p => {
+        if (!p.wa || p.wa.length < 12) {
+          noWa++;
+          return;
+        }
+        if (queuePid.has(p.pid)) {
+          alreadyQueued++;
+          return;
+        }
+        if (sentPid.has(p.pid) || sentWa.has(p.wa)) {
+          alreadySent++;
+          return;
+        }
+        if (queueWa.has(p.wa)) {
+          familyGrouped++;
+          return;
+        }
+        if (enqueueCommParticipant({
+          pid: p.pid,
+          nome: p.nome,
+          telRaw: p.telRaw,
+          wa: p.wa,
+          esportes: p.esportes,
+          origem: "Inscrição Retiro"
+        })) {
+          queueWa.add(p.wa);
+          queuePid.add(p.pid);
+          addedCount++;
+        }
+      });
+
+      filaImportReport = {
+        ts: Date.now(),
+        totalRetiro: participants.length,
+        addedCount,
+        updatedCount,
+        removedCount,
+        alreadyQueued,
+        alreadySent,
+        familyGrouped,
+        noWa
+      };
+
+      render();
+      if (addedCount > 0 || updatedCount > 0 || removedCount > 0) {
+        await saveStateCloud();
+      }
+      toast(`📥 Crítica concluída: +${addedCount} novo(s), ${updatedCount} atualizado(s), ${removedCount} removido(s).`);
+      return;
+    }
+    if (e.target.id === "btnFilaBatchSend") {
+      const queue = state.commQueue || [];
+      const ids = filaSel.size ? queue.filter(q => filaSel.has(q.id)).map(q => q.id) : queue.map(q => q.id);
+      showBatchQueueModal(ids);
+      return;
+    }
+    if (e.target.id === "btnFilaMarkSel") {
+      if (!filaSel.size) return;
+      const n = await markCommQueueSent([...filaSel], "Marcado em lote");
+      toast(`✓ ${n} item(ns) marcado(s) como enviado(s)!`);
+      return;
+    }
+    if (e.target.id === "btnFilaDelSel") {
+      if (!filaSel.size) return;
+      state.commQueue = (state.commQueue || []).filter(q => !filaSel.has(q.id));
+      filaSel.clear();
+      render();
+      await saveStateCloud();
+      toast("🗑️ Selecionados removidos da fila.");
+      return;
+    }
+    if (e.target.id === "btnClearFilaHist") {
+      if (!confirm("Limpar todo o histórico de envios de boas-vindas?")) return;
+      state.commSent = [];
+      render();
+      await saveStateCloud();
+      toast("🧹 Histórico de envios limpo.");
+      return;
+    }
+
     if (e.target.id === "btnTheme") {
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
       return;
     }
     if (e.target.id === "btnQrCode") { showQrModal(); return; }
     if (e.target.id === "btnSyncNow") { syncAll(); return; }
-    if (e.target.id === "btnAuth" || e.target.id === "btnUnlockMega") {
+    if (e.target.id === "btnJoinComm") { e.preventDefault(); showJoinCommModal(); return; }
+    if (e.target.id === "btnAuth" || e.target.id === "btnUnlockMega" || e.target.id === "btnUnlockFila") {
       if (isTeam && e.target.id === "btnAuth") {
         isTeam = false;
         sessionStorage.removeItem(AUTH_KEY);
@@ -2545,6 +3065,20 @@
       return;
     }
     if (e.target.id === "liveChimeChk") { liveDraft.chime = e.target.checked; return; }
+    if (e.target.id === "chkFilaAll") {
+      const queue = state.commQueue || [];
+      if (e.target.checked) queue.forEach(q => filaSel.add(q.id));
+      else filaSel.clear();
+      render();
+      return;
+    }
+    if (e.target.dataset && e.target.dataset.qsel) {
+      const qid = e.target.dataset.qsel;
+      if (e.target.checked) filaSel.add(qid);
+      else filaSel.delete(qid);
+      render();
+      return;
+    }
     if (e.target.id === "megLocalSel") {
       if (e.target.value === "__custom__") {
         const inp = $("#megLocal");

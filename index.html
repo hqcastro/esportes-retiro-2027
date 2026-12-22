@@ -518,7 +518,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Competições — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v22</b> (21/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Competições — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v23</b> (22/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -536,7 +536,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v22";
+  const APP_VER = "v23";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -627,6 +627,7 @@
       "Totó": "📣 *TORNEIO DE TOTÓ!* Fala, {nome}! O torneio de *Totó (Pebolim)* está começando no *Espaço atrás do Check-in*! Garanta sua dupla! 🎯",
       "Dominó": "📣 *TORNEIO DE DOMINÓ!* Olá, {nome}! Começa agora à tarde o *Torneio de Dominó em Duplas* no *Espaço da Cantina*! A dupla vencedora ganha um voucher na Cantina + foto com troféu simbólico! 🀱🏆",
       "Ping-pong": "📣 *TORNEIO DE PING-PONG!* Fala, {nome}! O torneio de *Ping-pong* começa às 13h45 no *Espaço atrás do Check-in*! 🏓",
+      "Promoção da Cantina": "🍿 *PROMOÇÃO DA CANTINA — RETIRO CRÊ SER 2027!* Olá, {nome}! Passando para avisar que tem promoção especial na Cantina ({horario}) em {local}: [descreva o item e valor aqui]. Aproveite e peça pelo App da Cantina ou direto no balcão! 😋🥤",
       "Geral": "📣 *AVISO ESPORTES CRÊ SER 2027!* Olá, {nome}! Confira a programação de {modalidade} ({horario}) em {local}. Vem participar! 🏆"
     },
     communityLink: DEFAULT_COMM_LINK,
@@ -1674,6 +1675,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="pri" id="btnSendLiveCall">📡 Disparar Chamada ao Vivo Agora</button>
             <button type="button" id="btnPullMegToLive">📋 Puxar texto do modelo abaixo</button>
+            <button type="button" id="btnCantinaPreset" style="background:rgba(245,158,11,0.16);border-color:var(--wn);color:var(--wn);font-weight:700">🍿 Promoção da Cantina</button>
           </div>
         </div>
 
@@ -2832,6 +2834,25 @@
       return;
     }
     if (e.target.id === "btnTestTeamChime") { playLiveChime(); toast("🔔 Som e vibração testados!"); return; }
+    if (e.target.id === "btnCantinaPreset") {
+      meg.age = "all";
+      meg.esp = "ALL";
+      meg.sexo = "";
+      meg.ec = "";
+      meg.tpl = "Promoção da Cantina";
+      meg.horario = "Agora";
+      meg.local = "Espaço da Cantina";
+      meg.text = (state.msgTemplates && state.msgTemplates["Promoção da Cantina"]) || DEFAULT_STATE().msgTemplates["Promoção da Cantina"];
+      liveDraft.title = "🍿 Promoção da Cantina!";
+      liveDraft.msg = formatMegMsg(meg.text, null).replace(/\*/g, "");
+      render();
+      setTimeout(() => {
+        const inp = $("#liveMsgInput");
+        if (inp) { inp.focus(); }
+      }, 0);
+      toast("🍿 Modelo Promoção da Cantina carregado! Edite o item/valor e dispare.");
+      return;
+    }
     if (e.target.id === "btnPullMegToLive") {
       const txt = formatMegMsg(meg.text, null).replace(/\*/g, "");
       liveDraft.msg = txt;

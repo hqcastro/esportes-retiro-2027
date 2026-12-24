@@ -518,7 +518,7 @@
 
 <footer class="app-footer">
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div><b>Esportes &amp; Competições — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v25</b> (24/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
+    <div><b>Esportes &amp; Competições — Retiro CRÊ SER 2027 (IBCT)</b> · Versão: <b>v26</b> (24/12/2026) · <code>esportes-retiro.ibct.org.br</code></div>
     <button type="button" id="btnLimparCache" style="padding:4px 10px;font-size:11.5px">🧹 Limpar Cache Local</button>
   </div>
   <div class="eco-links" id="ecoLinks" style="display:none">
@@ -536,7 +536,7 @@
 
 <script>
 (() => {
-  const APP_VER = "v25";
+  const APP_VER = "v26";
   const CACHE_KEY = "esp_retiro_state_v1";
   const QUEUE_KEY = "esp_retiro_queue_v1";
   const AUTH_KEY = "esp_retiro_auth_v1";
@@ -547,7 +547,8 @@
   const SB_KEY = "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E";
   const STATE_DOC_ID = "esp-state";
   const DEFAULT_COMM_LINK = "https://chat.whatsapp.com/EcQDlec3peK608acMrwWus?s=cl&p=a&iam=2";
-  const DEFAULT_COMM_WELCOME_TPL = "Olá {nome}! {saudacao}! Obrigado por se cadastrar na Comunidade de Esportes do Retiro Espiritual da IBCT 2027 para receber as comunicações da Equipe de Esportes e Competições!";
+  const OLD_COMM_WELCOME_TPL = "Olá {nome}! {saudacao}! Obrigado por se cadastrar na Comunidade de Esportes do Retiro Espiritual da IBCT 2027 para receber as comunicações da Equipe de Esportes e Competições!";
+  const DEFAULT_COMM_WELCOME_TPL = "Olá {nome}! {saudacao}! O Retiro Espiritual 2027 (CRÊ SER · IBCT) está chegando e a nossa Comunidade Oficial de Esportes & Avisos no WhatsApp já está ativa! Para acompanhar a programação, tabelas e chamadas ao vivo, entre pelo link: {link_comunidade}";
   const DISMISS_ALERT_KEY = "esp_retiro_dismiss_alert_v1";
   const PROFILE_KEY = "esp_retiro_my_profile_v1";
   const TAB_SENDER_ID = "tab_" + Math.random().toString(36).slice(2, 10);
@@ -811,7 +812,7 @@
           creds: { ...def.creds, ...(parsed.creds || {}) },
           msgTemplates: { ...def.msgTemplates, ...(parsed.msgTemplates || {}) },
           communityLink: parsed.communityLink !== undefined ? parsed.communityLink : DEFAULT_COMM_LINK,
-          commWelcomeTpl: parsed.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL,
+          commWelcomeTpl: (!parsed.commWelcomeTpl || parsed.commWelcomeTpl === OLD_COMM_WELCOME_TPL) ? DEFAULT_COMM_WELCOME_TPL : parsed.commWelcomeTpl,
           commQueue: Array.isArray(parsed.commQueue) ? parsed.commQueue : [],
           commSent: Array.isArray(parsed.commSent) ? parsed.commSent.slice(0, 1000) : [],
           liveAlerts: Array.isArray(parsed.liveAlerts) ? parsed.liveAlerts.slice(0, 15) : [],
@@ -913,7 +914,7 @@
             creds: { ...def.creds, ...(stRow.dados.creds || {}) },
             msgTemplates: { ...def.msgTemplates, ...(stRow.dados.msgTemplates || {}) },
             communityLink: stRow.dados.communityLink !== undefined ? stRow.dados.communityLink : DEFAULT_COMM_LINK,
-            commWelcomeTpl: stRow.dados.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL,
+            commWelcomeTpl: (!stRow.dados.commWelcomeTpl || stRow.dados.commWelcomeTpl === OLD_COMM_WELCOME_TPL) ? DEFAULT_COMM_WELCOME_TPL : stRow.dados.commWelcomeTpl,
             commQueue: Array.isArray(stRow.dados.commQueue) ? stRow.dados.commQueue : [],
             commSent: Array.isArray(stRow.dados.commSent) ? stRow.dados.commSent.slice(0, 1000) : [],
             liveAlerts: Array.isArray(stRow.dados.liveAlerts) ? stRow.dados.liveAlerts.slice(0, 15) : [],
@@ -1821,9 +1822,16 @@
   function formatCommWelcomeMsg(nome, tplOverride) {
     const tpl = String(tplOverride !== undefined ? tplOverride : (state.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL));
     const cleanName = String(nome || "irmão(ã)").trim() || "irmão(ã)";
-    return tpl
+    const commUrl = String(state.communityLink || DEFAULT_COMM_LINK || "").trim();
+    let txt = tpl
       .replace(/\{nome\}/g, cleanName)
       .replace(/\{saudacao\}/g, getSaudacaoHorario());
+    if (commUrl) {
+      txt = txt.replace(/\{link_comunidade\}/g, commUrl);
+    } else {
+      txt = txt.replace(/\s*\n?\s*\{link_comunidade\}/gi, "");
+    }
+    return txt;
   }
 
   function fmtDateTimeShort(ts) {
@@ -2007,8 +2015,8 @@
             <strong>✉️ Mensagem Automática de Agradecimento</strong>
             <span class="st st-live">🕒 Saudação atual: ${esc(saudNow)}</span>
           </div>
-          <label class="fld" style="margin-bottom:8px">Modelo (use <code>{nome}</code> e <code>{saudacao}</code>)
-            <textarea id="filaTplInput" rows="2">${esc(state.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL)}</textarea>
+          <label class="fld" style="margin-bottom:8px">Modelo (use <code>{nome}</code>, <code>{saudacao}</code> e <code>{link_comunidade}</code>)
+            <textarea id="filaTplInput" rows="3">${esc(state.commWelcomeTpl || DEFAULT_COMM_WELCOME_TPL)}</textarea>
           </label>
           <div class="mu" style="background:var(--card);border:1px dashed var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12.5px">
             <b>Prévia agora:</b> ${esc(previewMsg)}

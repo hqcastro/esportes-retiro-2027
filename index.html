@@ -493,7 +493,7 @@
   <div class="comm-bar" id="commBar" style="display:none">
     <div style="min-width:0;flex:1 1 220px">
       <strong>💬 Comunidade Retiro Espiritual 2027 IBCT</strong>
-      <div class="mu">Entre na comunidade oficial do WhatsApp para receber avisos, links e chamadas das equipes.</div>
+      <div class="mu" id="commBarSub">Entre na comunidade oficial do WhatsApp para receber avisos, links e chamadas das equipes.</div>
     </div>
     <div class="comm-bar-actions">
       <button type="button" data-act="openGuiaPub" title="Ver guia rápido, filtros e regras da Comunidade">📖 Como Funciona</button>
@@ -653,6 +653,22 @@
   let liveDraft = { title: "📣 Chamada ao Vivo!", msg: "", chime: true };
   let filaSel = new Set();
   let filaImportReport = null;
+  let commCfg = { ativacaoData: "2027-02-01", modo: "auto" };
+  let commReqs = [];
+  let commModFilter = "pendente";
+
+  function formatDateBR(iso) {
+    const p = String(iso || "").split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (iso || "01/02/2027");
+  }
+  function isCommActive() {
+    if (commCfg && commCfg.modo === "liberar") return true;
+    if (commCfg && commCfg.modo === "ocultar") return false;
+    const target = (commCfg && commCfg.ativacaoData) || "2027-02-01";
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    return today >= target;
+  }
   let deferredPrompt = null;
 
   const $ = s => document.querySelector(s);
@@ -860,10 +876,14 @@
         localStorage.removeItem(QUEUE_KEY);
       }
 
-      const [cfgRes, famRes] = await Promise.all([
-        sb.from("config").select("id,dados").in("id", [STATE_DOC_ID, "eco_cache_epoch"]),
-        sb.from("familias").select("id,dados")
+      const [cfgRes, famRes, commReqRes] = await Promise.all([
+        sb.from("config").select("id,dados").in("id", [STATE_DOC_ID, "eco_cache_epoch", "esportes_comunidade_cfg"]),
+        sb.from("familias").select("id,dados"),
+        sb.from("config").select("id,dados").like("id", "comm-req-%")
       ]);
+      if (commReqRes && Array.isArray(commReqRes.data)) {
+        commReqs = commReqRes.data.map(r => ({ id: r.id, ...(r.dados || {}) })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      }
 
       if (cfgRes.data) {
         const ep = cfgRes.data.find(r => r.id === "eco_cache_epoch");
@@ -879,6 +899,10 @@
             return;
           }
           localStorage.setItem(EPOCH_KEY, String(ep.dados.ts));
+        }
+        const cCfgRow = cfgRes.data.find(r => r.id === "esportes_comunidade_cfg");
+        if (cCfgRow && cCfgRow.dados) {
+          commCfg = { ativacaoData: "2027-02-01", modo: "auto", ...cCfgRow.dados };
         }
         const stRow = cfgRes.data.find(r => r.id === STATE_DOC_ID);
         if (stRow && stRow.dados) {
@@ -991,7 +1015,7 @@
       { k: "mods", ico: "⚽", lbl: "Modalidades & Torneios", cnt: state.mods.length },
       { k: "pod", ico: "🏆", lbl: "Podium", cnt: state.podium.length },
       { k: "mega", ico: "📣", lbl: isTeam ? "Megafone Digital" : "🔒 Megafone Equipe", cnt: participants.filter(p => p.wa).length },
-      { k: "fila", ico: "📬", lbl: isTeam ? "Fila de Envio" : "🔒 Fila de Envio", cnt: (state.commQueue || []).length },
+      { k: "fila", ico: "📬", lbl: isTeam ? "Comunidade & Fila" : "🔒 Comunidade & Fila", cnt: (state.commQueue || []).length + commReqs.filter(x => (x.status || "pendente") === "pendente").length },
       { k: "rot", ico: "📋", lbl: isTeam ? "Roteiros Equipe (v3)" : "📖 Como Funciona", cnt: 2 }
     ];
     $("#navTabs").innerHTML = tabs.map(t =>
@@ -1185,14 +1209,24 @@
   function renderCommBar() {
     const bar = $("#commBar");
     const btn = $("#btnJoinComm");
+    const sub = $("#commBarSub");
     if (!bar || !btn) return;
     const url = String(state.communityLink || "").trim();
+    const active = isCommActive();
     updateMyProfileBtn();
-    if (!url) {
+    if (!url && active) {
       bar.style.display = "none";
       return;
     }
-    btn.href = url;
+    if (active) {
+      btn.href = url;
+      btn.textContent = "💬 Entrar na Comunidade";
+      if (sub) sub.textContent = "Entre na comunidade oficial do WhatsApp para receber avisos, links e chamadas das equipes.";
+    } else {
+      btn.href = "#";
+      btn.textContent = "🔔 Reservar Vaga na Comunidade";
+      if (sub) sub.innerHTML = `O grupo do WhatsApp será ativado em <b>${esc(formatDateBR(commCfg.ativacaoData))}</b> (próximo ao Retiro). Faça seu pré-cadastro para receber o convite na abertura!`;
+    }
     bar.style.display = "flex";
   }
 
@@ -1212,7 +1246,7 @@
       box.style.display = "none";
       return;
     }
-    const commUrl = String(state.communityLink || "").trim();
+    const commUrl = isCommActive() ? String(state.communityLink || "").trim() : "";
     box.style.display = "block";
     box.innerHTML = `
       <div class="live-banner-top">
@@ -1234,7 +1268,7 @@
 
   function showLiveAlertModal(al) {
     if (!al) return;
-    const commUrl = String(state.communityLink || "").trim();
+    const commUrl = isCommActive() ? String(state.communityLink || "").trim() : "";
     openModal(`
       <div class="md-hdr">
         <h3>📣 Chamada ao Vivo — Esportes</h3>
@@ -1864,7 +1898,82 @@
     const saudNow = getSaudacaoHorario();
     const previewMsg = formatCommWelcomeMsg("Maria Clara");
 
-    return `
+    const reqPend = commReqs.filter(r => (r.status || "pendente") === "pendente");
+    const reqApr = commReqs.filter(r => r.status === "aprovado");
+    const reqDesc = commReqs.filter(r => r.status === "descartado");
+    const reqVis = commModFilter === "todos" ? commReqs : commReqs.filter(r => (r.status || "pendente") === commModFilter);
+    const modCard = `
+      <div class="card" style="border-left:4px solid var(--ac);margin-bottom:14px">
+        <div class="sec-hdr">
+          <div>
+            <h2>🔔 Moderação — Pré-Cadastro Comunidade &amp; Avisos (${reqPend.length} pendente${reqPend.length === 1 ? "" : "s"})</h2>
+            <div class="mu">Mesma fila compartilhada com o Painel Admin (<code>retiro.ibct.org.br</code>). Enquanto o botão direto estiver oculto, os participantes reservam vaga aqui para exportação próximo ao Retiro.</div>
+          </div>
+          <span class="st ${isCommActive() ? "st-live" : "st-soon"}">${isCommActive() ? "🟢 Botão WhatsApp LIBERADO" : "⏳ Oculto até " + esc(formatDateBR(commCfg.ativacaoData))}</span>
+        </div>
+
+        <div class="card" style="background:var(--soft);margin-bottom:12px">
+          <div class="row" style="align-items:flex-end">
+            <label class="fld" style="flex:0 1 180px">Data de Ativação do Botão
+              <input type="date" id="commAtivDate" value="${esc(commCfg.ativacaoData || "2027-02-01")}">
+            </label>
+            <label class="fld" style="flex:1 1 230px">Visibilidade do Botão WhatsApp
+              <select id="commAtivModo">
+                <option value="auto" ${commCfg.modo === "auto" ? "selected" : ""}>Automático (liberar na data acima)</option>
+                <option value="ocultar" ${commCfg.modo === "ocultar" ? "selected" : ""}>Forçar oculto (só pré-cadastro)</option>
+                <option value="liberar" ${commCfg.modo === "liberar" ? "selected" : ""}>Liberar agora (botão direto)</option>
+              </select>
+            </label>
+            <button type="button" class="pri" id="btnSaveCommAtiv">💾 Salvar Regra</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="pills">
+            <button type="button" class="pill ${commModFilter === "pendente" ? "on" : ""}" data-cmodf="pendente">⏳ Pendentes (${reqPend.length})</button>
+            <button type="button" class="pill ${commModFilter === "aprovado" ? "on" : ""}" data-cmodf="aprovado">✅ Aprovados (${reqApr.length})</button>
+            <button type="button" class="pill ${commModFilter === "descartado" ? "on" : ""}" data-cmodf="descartado">🗑️ Descartados (${reqDesc.length})</button>
+            <button type="button" class="pill ${commModFilter === "todos" ? "on" : ""}" data-cmodf="todos">Todos (${commReqs.length})</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${reqPend.length ? `<button type="button" class="ok" id="btnCommAprAll">✅ Aprovar Todos (${reqPend.length})</button>` : ""}
+            ${reqApr.length ? `<button type="button" id="btnCommExpCsv">📥 Exportar .CSV (${reqApr.length})</button><button type="button" id="btnCommExpVcf">📇 Exportar Agenda .VCF (${reqApr.length})</button><button type="button" class="pri" id="btnCommPushQueue">🚀 Jogar na Fila de Envio (${reqApr.length})</button>` : ""}
+          </div>
+        </div>
+
+        <div class="tw" style="margin-bottom:4px">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Participante</th><th>WhatsApp</th><th>Origem / Esportes</th><th>Status</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              ${reqVis.length ? reqVis.map(r => {
+                const st = r.status || "pendente";
+                const stBadge = st === "aprovado" ? '<span class="st st-live">✅ Aprovado</span>' : (st === "descartado" ? '<span class="st st-end">🗑️ Descartado</span>' : '<span class="st st-soon">⏳ Pendente</span>');
+                return `<tr>
+                  <td style="font-size:12px">${fmtDateTimeShort(r.ts)}</td>
+                  <td><strong>${esc(r.nome)}</strong>${r.famResp ? `<div class="mu" style="font-size:11px">Resp.: ${esc(r.famResp)}</div>` : ""}</td>
+                  <td><code>${esc(r.tel || r.wa)}</code></td>
+                  <td>
+                    <div class="mu" style="font-size:11.5px">${esc(r.origem || "—")}</div>
+                    ${Array.isArray(r.esportes) && r.esportes.length ? `<div style="margin-top:2px">${r.esportes.map(s => `<span class="st st-soon" style="margin:1px">${esc(s)}</span>`).join("")}</div>` : ""}
+                  </td>
+                  <td>${stBadge}</td>
+                  <td>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap">
+                      ${st !== "aprovado" ? `<button type="button" class="ok" data-cmod="aprovado" data-id="${esc(r.id)}" style="padding:4px 8px;font-size:11.5px">✅ Aprovar</button>` : ""}
+                      ${st !== "descartado" ? `<button type="button" class="dng" data-cmod="descartado" data-id="${esc(r.id)}" style="padding:4px 8px;font-size:11.5px">🗑️ Descartar</button>` : ""}
+                      ${st !== "pendente" ? `<button type="button" data-cmod="pendente" data-id="${esc(r.id)}" style="padding:4px 8px;font-size:11.5px">↩️ Pendente</button>` : ""}
+                    </div>
+                  </td>
+                </tr>`;
+              }).join("") : `<tr><td colspan="6" class="mu" style="text-align:center;padding:16px">Nenhum registro neste filtro.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    return modCard + `
       <div class="card">
         <div class="sec-hdr">
           <div>
@@ -2004,15 +2113,19 @@
   }
 
   function showJoinCommModal() {
-    const commUrl = String(state.communityLink || "").trim();
+    const active = isCommActive();
+    const commUrl = active ? String(state.communityLink || "").trim() : "";
+    const dtAtiv = formatDateBR(commCfg.ativacaoData);
     openModal(`
-      <div class="md-hdr"><h3>💬 Entrar na Comunidade de Esportes</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
-      <p class="mu" style="margin:0 0 12px">Preencha rapidinho seus dados abaixo para receber as boas-vindas e comunicações da Equipe de Esportes e Competições (<b>Vítor Henrique, Wellington Silva, Wellington Borges e Alisson Borges</b>) e entrar no grupo oficial:</p>
+      <div class="md-hdr"><h3>${active ? "💬 Entrar na Comunidade de Esportes" : "🔔 Pré-Cadastro — Comunidade & Avisos"}</h3><button type="button" onclick="document.getElementById('modalOv').classList.remove('show')">✕</button></div>
+      <p class="mu" style="margin:0 0 12px">${active
+        ? `Preencha rapidinho seus dados abaixo para receber as boas-vindas e comunicações da Equipe de Esportes e Competições (<b>Vítor Henrique, Wellington Silva, Wellington Borges e Alisson Borges</b>) e entrar no grupo oficial:`
+        : `Para evitar mensagens antes da hora, o grupo do WhatsApp será ativado em <b>${esc(dtAtiv)}</b>. Deixe seu contato abaixo para a equipe liberar seu convite na abertura!`}</p>
       <label class="fld" style="margin-bottom:8px">Seu Nome completo (ou como prefere ser chamado) *
         <input id="jcNome" placeholder="Ex.: João Silva">
       </label>
       <label class="fld" style="margin-bottom:10px">Seu WhatsApp (com DDD) *
-        <input id="jcTel" placeholder="Ex.: (31) 99999-9999" inputmode="tel">
+        <input id="jcTel" placeholder="Ex.: (61) 99999-9999" inputmode="tel">
       </label>
       <div style="margin-bottom:12px">
         <div style="font-size:12px;font-weight:700;color:var(--mu);margin-bottom:6px">Modalidades de seu interesse (opcional):</div>
@@ -2021,7 +2134,7 @@
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <button type="button" class="ok" id="btnConfirmJoinComm" style="padding:11px;font-size:14px">✅ Confirmar Cadastro e Entrar no WhatsApp</button>
+        <button type="button" class="ok" id="btnConfirmJoinComm" style="padding:11px;font-size:14px">${active ? "✅ Confirmar Cadastro e Entrar no WhatsApp" : "🔔 Reservar Vaga na Comunidade"}</button>
         ${commUrl ? `<a class="bt" href="${esc(commUrl)}" target="_blank" rel="noopener" id="btnDirectJoinComm" style="justify-content:center">Já sou cadastrado · Ir direto para o WhatsApp</a>` : ""}
       </div>
     `);
@@ -2033,6 +2146,25 @@
       if (!nome) return toast("Informe seu nome para continuar.");
       if (!wa || wa.length < 12) return toast("Informe um WhatsApp válido com DDD.");
       const esportes = [...document.querySelectorAll(".jc-esp:checked")].map(c => c.value);
+      if (!active && sbClient) {
+        const dup = commReqs.some(r => r.wa === wa && (r.status || "pendente") !== "descartado");
+        if (dup) {
+          closeModal();
+          return toast("🔔 Seu WhatsApp já está reservado na fila da Comunidade!");
+        }
+        const reqId = "comm-req-" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const rec = { id: reqId, nome, tel: fmtFone(rawTel), wa, esportes, origem: "App de Esportes", status: "pendente", ts: Date.now() };
+        try {
+          const { error } = await sbClient.from("config").upsert({ id: reqId, dados: rec, updated_at: new Date().toISOString() }, { onConflict: "id" });
+          if (error) throw error;
+          commReqs.unshift(rec);
+          closeModal();
+          render();
+          return toast(`✅ Pré-cadastro enviado! A Comunidade será ativada em ${dtAtiv}.`);
+        } catch (err) {
+          return toast("Erro ao salvar pré-cadastro: " + (err.message || err));
+        }
+      }
       enqueueCommParticipant({ nome, telRaw: rawTel, wa, esportes, origem: "Cadastro Comunidade (App)" });
       closeModal();
       render();
@@ -2431,7 +2563,7 @@
         </div>
         <div style="max-height:60vh;overflow:auto">${content}</div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
-          ${String(state.communityLink || "").trim() ? `<a class="bt ok" href="${esc(state.communityLink)}" target="_blank" rel="noopener">💬 Abrir Comunidade</a>` : ""}
+          ${(isCommActive() && String(state.communityLink || "").trim()) ? `<a class="bt ok" href="${esc(state.communityLink)}" target="_blank" rel="noopener">💬 Abrir Comunidade</a>` : ""}
           <button type="button" class="pri" onclick="document.getElementById('modalOv').classList.remove('show')">Fechar</button>
         </div>
       `);
@@ -2804,6 +2936,89 @@
       render();
       await saveStateCloud();
       toast("🗑️ Selecionados removidos da fila.");
+      return;
+    }
+    if (e.target.dataset && e.target.dataset.cmodf) {
+      commModFilter = e.target.dataset.cmodf;
+      render();
+      return;
+    }
+    if (e.target.id === "btnSaveCommAtiv") {
+      const dt = ($("#commAtivDate")?.value || "2027-02-01").trim();
+      const md = $("#commAtivModo")?.value || "auto";
+      commCfg = { ativacaoData: dt, modo: md, updatedAt: new Date().toISOString() };
+      if (sbClient) {
+        const { error } = await sbClient.from("config").upsert({ id: "esportes_comunidade_cfg", dados: commCfg, updated_at: new Date().toISOString() }, { onConflict: "id" });
+        if (error) return toast("Erro ao salvar regra: " + error.message);
+      }
+      renderCommBar();
+      render();
+      toast("💾 Regra de ativação da Comunidade salva!");
+      return;
+    }
+    if (e.target.dataset && e.target.dataset.cmod) {
+      const id = e.target.dataset.id;
+      const st = e.target.dataset.cmod;
+      const r = commReqs.find(x => x.id === id);
+      if (!r) return;
+      r.status = st;
+      r.modTs = Date.now();
+      r.modBy = "Equipe Esportes";
+      if (sbClient) {
+        const { error } = await sbClient.from("config").upsert({ id: r.id, dados: r, updated_at: new Date().toISOString() }, { onConflict: "id" });
+        if (error) return toast("Erro ao atualizar: " + error.message);
+      }
+      render();
+      toast(st === "aprovado" ? "✅ Aprovado!" : (st === "descartado" ? "🗑️ Descartado." : "↩️ Movido para pendentes."));
+      return;
+    }
+    if (e.target.id === "btnCommAprAll") {
+      const pends = commReqs.filter(r => (r.status || "pendente") === "pendente");
+      if (!pends.length) return;
+      if (!confirm(`Aprovar todos os ${pends.length} pré-cadastro(s) pendente(s)?`)) return;
+      for (const r of pends) {
+        r.status = "aprovado";
+        r.modTs = Date.now();
+        r.modBy = "Equipe Esportes";
+        if (sbClient) await sbClient.from("config").upsert({ id: r.id, dados: r, updated_at: new Date().toISOString() }, { onConflict: "id" });
+      }
+      render();
+      toast(`✅ ${pends.length} pré-cadastro(s) aprovado(s)!`);
+      return;
+    }
+    if (e.target.id === "btnCommExpCsv") {
+      const apr = commReqs.filter(r => r.status === "aprovado");
+      if (!apr.length) return toast("Nenhum aprovado para exportar.");
+      const csvRows = [["Nome", "WhatsApp", "Origem", "Modalidades", "Data Pedido"], ...apr.map(r => [r.nome, r.tel || r.wa, r.origem || "", (r.esportes || []).join("; "), fmtDateTimeShort(r.ts)])];
+      const csvTxt = "\uFEFF" + csvRows.map(row => row.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csvTxt], { type: "text/csv;charset=utf-8;" }));
+      a.download = "comunidade_esportes_aprovados_2027.csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      toast("📥 CSV exportado!");
+      return;
+    }
+    if (e.target.id === "btnCommExpVcf") {
+      const apr = commReqs.filter(r => r.status === "aprovado");
+      if (!apr.length) return toast("Nenhum aprovado para exportar.");
+      const vcf = apr.map(r => `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Retiro27 - ${String(r.nome || "").replace(/[\r\n]/g, " ")}\r\nTEL;TYPE=CELL:+${String(r.wa || "").replace(/\D/g, "")}\r\nNOTE:Comunidade Esportes Retiro 2027\r\nEND:VCARD`).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([vcf], { type: "text/vcard;charset=utf-8;" }));
+      a.download = "contatos_comunidade_esportes_2027.vcf";
+      document.body.appendChild(a); a.click(); a.remove();
+      toast("📇 Agenda .VCF exportada! Importe no celular para adicionar ao grupo.");
+      return;
+    }
+    if (e.target.id === "btnCommPushQueue") {
+      const apr = commReqs.filter(r => r.status === "aprovado");
+      if (!apr.length) return toast("Nenhum aprovado para enviar à fila.");
+      let n = 0;
+      apr.forEach(r => {
+        if (enqueueCommParticipant({ nome: r.nome, telRaw: r.tel || r.wa, wa: r.wa, esportes: r.esportes || [], origem: "Moderação Comunidade" })) n++;
+      });
+      render();
+      if (n > 0) await saveStateCloud();
+      toast(n ? `🚀 ${n} contato(s) adicionado(s) à Fila de Boas-vindas!` : "Todos os aprovados já estão na Fila de Envio.");
       return;
     }
     if (e.target.id === "btnClearFilaHist") {
